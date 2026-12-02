@@ -26,11 +26,11 @@ export default function DocumentSummary({ doc }: { doc: Document }) {
       {highlights.length > 0 && (
         <div className="grid gap-2 sm:grid-cols-2">
           {highlights.map(([key, value]) => (
-            <div key={key} className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-3 py-2.5">
-              <p className="text-[11px] text-indigo-700/70 mb-0.5">
+            <div key={key} className="rounded-xl border bg-card px-4 py-3">
+              <p className="mb-1 text-xs text-muted-foreground">
                 <Label field={key} />
               </p>
-              <p className="text-lg font-semibold text-indigo-900 tabular-nums" dir="ltr">
+              <p className="text-xl font-medium tabular-nums text-brand" dir="ltr">
                 {value}
               </p>
             </div>
@@ -68,7 +68,7 @@ export default function DocumentSummary({ doc }: { doc: Document }) {
           <button
             type="button"
             onClick={() => setShowRaw((v) => !v)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+            className="text-sm text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
           >
             {showRaw ? DOCUMENTS_TEXT.hideRawText : DOCUMENTS_TEXT.showRawText}
           </button>
@@ -81,7 +81,7 @@ export default function DocumentSummary({ doc }: { doc: Document }) {
       )}
 
       {ed?.extractedBy && (
-        <p className="text-[11px] text-muted-foreground/60">
+        <p className="text-xs text-muted-foreground">
           {DOCUMENTS_TEXT.extractedBy} <LLMSourceNote source={ed.extractedBy} />
         </p>
       )}

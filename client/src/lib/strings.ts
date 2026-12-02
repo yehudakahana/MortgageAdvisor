@@ -16,6 +16,10 @@ export const APP_TEXT = {
   initial: "ק",
   logout: "התנתקות",
   openClientsPanel: "פתח רשימת לקוחות",
+  search: "חיפוש",
+  themeToDark: "מעבר למצב כהה",
+  themeToLight: "מעבר למצב בהיר",
+  signedInAs: (name: string) => `מחובר/ת כ־${name}`,
 };
 
 export const LOGIN_TEXT = {
@@ -26,6 +30,10 @@ export const LOGIN_TEXT = {
   submitting: "מתחבר...",
   missingFields: "יש להזין שם משתמש וסיסמה.",
   badCredentials: "שם משתמש או סיסמה שגויים.",
+  showPassword: "הצגת סיסמה",
+  hidePassword: "הסתרת סיסמה",
+  capsLockOn: "Caps Lock פעיל",
+  sessionExpired: "פג תוקף ההתחברות. יש להתחבר מחדש.",
 };
 
 export const GUEST_TEXT = {
@@ -58,11 +66,54 @@ export const CHAT_TEXT = {
   fallbackGreeting: "שלום! במה אוכל לעזור?",
   networkError: "בעיה בחיבור לשרת. בדקו את החיבור ונסו שוב.",
   replyError: "קאיה לא הצליחה לענות כרגע. נסו שוב בעוד רגע.",
-  scopeLabel: "מצב שיחה",
+  scopeLabel: "שיחה על",
+  thinking: "קאיה חושבת…",
+  emptyTitleGlobal: "על מה נעבוד היום?",
+  emptyTitleScoped: (name: string) => `מה תרצו לדעת על ${name}?`,
   scopeFocused: "ממוקד בלקוח אחד",
   scopeAll: "כלל הלקוחות",
-  
   fallbackModelNote: "(מודל גיבוי)",
+  send: "שליחה",
+  stop: "עצירת התשובה",
+  stopped: "התשובה בוטלה.",
+  copy: "העתקת התשובה",
+  copied: "התשובה הועתקה",
+  copyFailed: "ההעתקה נכשלה",
+  retry: "נסו שוב",
+  jumpToLatest: "מעבר להודעה האחרונה",
+  messagesLabel: "השיחה עם קאיה",
+  composerHint: "Enter לשליחה · Shift+Enter לשורה חדשה · Ctrl+K לחיפוש",
+  suggestionsTitle: "אפשר להתחיל מכאן:",
+  // Starter questions shown on an empty conversation (vercel/chatbot-style
+  // suggested actions). Scoped = one client in focus; global = all clients.
+  suggestionsScoped: [
+    "סכמי לי את כל המסמכים של הלקוח",
+    "מה השכר נטו הממוצע לפי התלושים?",
+    "אילו מסמכים חסרים לתיק המשכנתא?",
+    "יש משהו חריג בדפי החשבון?",
+  ],
+  suggestionsGlobal: [
+    "לאילו לקוחות חסרים תלושי שכר?",
+    "השווי בין הלקוחות לפי שכר נטו — מי מוביל?",
+    "אילו תיקים מוכנים להגשה לבנק?",
+  ],
+};
+
+// Ctrl/Cmd+K command palette (cmdk-style): jump to a client or run an action.
+export const PALETTE_TEXT = {
+  open: "חיפוש ופקודות",
+  shortcut: "Ctrl K",
+  placeholder: "חפשו לקוח או פעולה...",
+  empty: "לא נמצאו תוצאות.",
+  clientsGroup: "לקוחות",
+  actionsGroup: "פעולות",
+  chatWith: (name: string) => `שיחה על ${name}`,
+  globalChat: "שיחה על כלל הלקוחות",
+  newConversation: "שיחה חדשה",
+  openSettings: "פתיחת הגדרות וכללים",
+  openHelp: "עזרה ויצירת קשר",
+  logout: "התנתקות",
+  hint: "↑↓ לניווט · Enter לבחירה · Esc לסגירה",
 };
 
 export const CLIENTS_TEXT = {
@@ -98,8 +149,11 @@ export const DOCUMENTS_TEXT = {
   uploadTitle: "העלאת מסמכים",
   uploading: "מעלה...",
   uploadingProgress: (current: number, total: number) => `מעלה קובץ ${current} מתוך ${total}...`,
-  choosePdf: "בחרו קבצי PDF להעלאה...",
-  uploadFailed: "העלאה נכשלה. PDF בלבד, מקסימום 10 מגה.",
+  choosePdf: "בחרו או גררו לכאן קבצים (PDF או תמונה)",
+  dropHere: "שחררו כאן כדי להעלות",
+  uploadFailed: "העלאה נכשלה. PDF או תמונה, מקסימום 10 מגה.",
+  chatAboutClient: "שיחה על הלקוח",
+  editClient: "עריכת פרטים",
   networkError: "שגיאת תקשורת — נסו שוב",
   uploadSummaryTitle: "סיכום העלאה",
   uploadSummarySubtitle: (ok: number, total: number) => `${ok} מתוך ${total} קבצים הועלו בהצלחה`,
@@ -111,7 +165,7 @@ export const DOCUMENTS_TEXT = {
   deleteDocument: "מחק מסמך",
   retryExtraction: "נסה שוב",
   extracting: "מחלץ נתונים מהמסמך...",
-  extractionStillRunning: "חילוץ המסמך עדיין רץ — אפשר לנסות שוב עם כפתור החילוץ מחדש.",
+  extractionStillRunning: "החילוץ לוקח יותר מהרגיל",
   extractionSucceeded: "המסמך חולץ בהצלחה",
   extractionFailed: "חילוץ המסמך נכשל",
   showErrorMessage: "הצג את הודעת השגיאה",
@@ -186,7 +240,20 @@ export const UPLOAD_FLOW_TEXT = {
   uploadsFailedTitle: "חלק מהמסמכים נכשלו בהעלאה",
   reportHeading: "דוח בדיקת מסמכים",
   noRules: "לא הוגדרו כללי בדיקת מסמכים.",
-  validationError: "בדיקת הכללים נכשלה. אפשר להריץ שוב מההגדרות.",
+  validationError: "בדיקת הכללים נכשלה. אפשר להריץ שוב מכפתור בדיקת המסמכים.",
+  validationOnlyTitle: "דוח בדיקת מסמכים",
+  validationOnlySubtitle: "הבדיקה רצה על המסמכים שכבר חולצו בתיק",
+};
+
+export const CLIENT_EDIT_TEXT = {
+  title: "עריכת פרטי לקוח",
+  description: "ההערות נשלחות לקאיה כחלק מהקשר השיחה על הלקוח.",
+  notesLabel: "הערות",
+  notesPlaceholder: "לדוגמה: עצמאי, מבקש מסלול קל\"צ, הון עצמי 400 אלף",
+  save: "שמירה",
+  saving: "שומר...",
+  saved: "פרטי הלקוח עודכנו",
+  failed: "עדכון פרטי הלקוח נכשל.",
 };
 
 export const ERROR_BOUNDARY_TEXT = {

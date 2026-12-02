@@ -12,14 +12,21 @@ export const BASE = `${(import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")}
 // by the backend so the UI can show the model in use.
 export type LLMSource = { provider: string; model: string; usedFallback?: boolean };
 
-export type ChatMessage = { role: "user" | "assistant"; content: string; llm?: LLMSource };
+export type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  llm?: LLMSource;
+  // UI-only: marks a failed turn (error bubble) so it can offer a retry. Never
+  // part of the history sent to the model.
+  failed?: boolean;
+};
 
 // Chat replies carry the guest's remaining hourly quota (absent for regular users).
 export type ChatReply = ChatMessage & { remainingMessages?: number };
 
 // Builds an Error carrying the server's Hebrew message (when present) and the
 // HTTP status, so callers can show the real reason (guest caps, quotas).
-async function apiError(res: Response, fallback: string): Promise<Error> {
+export async function apiError(res: Response, fallback: string): Promise<Error> {
   let message = fallback;
   try {
     const body = await res.json();
@@ -71,20 +78,26 @@ export async function login(username: string, password: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  if (!res.ok) throw new Error("Login failed");
+  // Keep the server's Hebrew reason (e.g. the brute-force rate limit) so the
+  // form can say "too many attempts" instead of "wrong password".
+  if (!res.ok) throw await apiError(res, "Login failed");
   return res.json() as Promise<{ token: string; username: string }>;
 }
 
 // clientId is optional: omit it for global chat (queries all clients).
+// `signal` lets the UI cancel a slow reply (the "stop" button).
 export async function sendChatMessage(
   message: string,
   chatHistory: ChatMessage[] = [],
-  clientId?: string
+  clientId?: string,
+  signal?: AbortSignal
 ) {
+  const history = chatHistory.map(({ role, content }) => ({ role, content }));
   const res = await authFetch(`${BASE}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, chatHistory, clientId }),
+    body: JSON.stringify({ message, chatHistory: history, clientId }),
+    signal,
   });
   // Carry the server's Hebrew message + status so the chat UI can show guest
   // quota errors (429/400) verbatim.
@@ -104,106 +117,6 @@ export async function resetChat(clientId?: string) {
   return res.json() as Promise<{ greeting: string }>;
 }
 
-export async function getClients() {
-  const res = await authFetch(`${BASE}/clients`);
-  if (!res.ok) throw new Error("Failed to fetch clients");
-  return res.json();
-}
-
-export async function getClient(id: string) {
-  const res = await authFetch(`${BASE}/clients/${id}`);
-  if (!res.ok) throw new Error("Failed to fetch client");
-  return res.json();
-}
-
-// Upload a document for a client. Routes through BASE so it reaches the backend
-// in production (a relative /api path would hit the static site and 405).
-// On failure, throws with the server's error message (Hebrew, from
-// UPLOAD_MESSAGES) so the UI can show the real reason per file.
-export async function uploadDocument(clientId: string, form: FormData) {
-  const res = await authFetch(`${BASE}/upload/${clientId}`, { method: "POST", body: form });
-  if (!res.ok) {
-    let message = "";
-    try {
-      const body = await res.json();
-      if (typeof body?.error === "string") message = body.error;
-    } catch {
-      // non-JSON body (proxy/HTML error page) — leave message empty
-    }
-    throw new Error(message);
-  }
-  return res.json();
-}
-
-// Fetch a short-lived presigned URL for a document. mode "view" previews inline
-// (PDF/image); "download" forces an attachment with the original filename.
-export async function getDocumentUrl(
-  clientId: string,
-  docId: string,
-  mode: "view" | "download" = "view"
-) {
-  const query = mode === "download" ? "?mode=download" : "";
-  const res = await authFetch(`${BASE}/upload/${clientId}/${docId}/view${query}`);
-  if (!res.ok) throw new Error("Failed to get document URL");
-  return res.json() as Promise<{ url: string }>;
-}
-
-// Retry extraction for an already-uploaded document. Returns the updated client.
-export async function reExtractDocument(clientId: string, docId: string) {
-  const res = await authFetch(`${BASE}/upload/${clientId}/${docId}/re-extract`, {
-    method: "POST",
-  });
-  if (!res.ok) throw new Error("Re-extract failed");
-  return res.json();
-}
-
-// Delete a client; the backend also removes their stored files from R2.
-// Throws with the HTTP status so callers can treat 404 as "already gone".
-export async function deleteClient(id: string) {
-  const res = await authFetch(`${BASE}/clients/${id}`, { method: "DELETE" });
-  if (!res.ok) throw await apiError(res, "Failed to delete client");
-  return res.json();
-}
-
-// Delete a single document (stored file + metadata). Returns the updated client.
-// Throws with the HTTP status so callers can treat 404 as "already gone".
-export async function deleteDocument(clientId: string, docId: string) {
-  const res = await authFetch(`${BASE}/upload/${clientId}/${docId}`, { method: "DELETE" });
-  if (!res.ok) throw await apiError(res, "Failed to delete document");
-  return res.json();
-}
-
-export async function createClient(data: { name: string; phone: string; email?: string }) {
-  const res = await authFetch(`${BASE}/clients`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  // Server message matters here: guest client-cap 403s carry Hebrew text.
-  if (!res.ok) throw await apiError(res, "Failed to create client");
-  return res.json();
-}
-
-// --- Document validation ---------------------------------------------------
-export type ValidationStatus = "pass" | "fail" | "uncertain";
-export type ValidationResult = {
-  id: string;
-  rule: string;
-  status: ValidationStatus;
-  evidence: string;
-  reason: string;
-};
-export type ValidationReport = {
-  skipped: boolean;
-  results: ValidationResult[];
-  llm?: LLMSource;
-  checkedAt?: string;
-};
-
-// Runs the advisor's document-validation rules against one client's extracted
-// documents. { skipped: true } when the advisor has no validation rules.
-export async function getValidation(clientId: string): Promise<ValidationReport> {
-  const res = await authFetch(`${BASE}/validation/${clientId}`);
-  if (!res.ok) throw await apiError(res, "Validation failed");
-  return res.json() as Promise<ValidationReport>;
-}
+// Client, document and validation endpoints live in ./clients; re-exported
+// so existing `from "../api"` imports keep working.
+export * from "./clients";

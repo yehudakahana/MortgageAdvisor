@@ -15,3 +15,11 @@ describe("ChatMarkdown", () => {
     expect(container.textContent).not.toContain("**");
   });
 });
+
+describe("ChatMarkdown tables", () => {
+  it("renders GFM tables as real tables", () => {
+    const { container } = render(<ChatMarkdown content={"| חודש | נטו |\n|---|---|\n| 10/2026 | 12,450 |"} />);
+    expect(container.querySelector("table")).toBeTruthy();
+    expect(container.querySelectorAll("td")).toHaveLength(2);
+  });
+});

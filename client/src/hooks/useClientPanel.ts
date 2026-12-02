@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteClient, deleteDocument } from "../api";
 import { markDocDeleted } from "@/lib/deletedDocs";
+import { focusChatOnClient, onChatFocusRequest } from "@/lib/chatEvents";
 import { CLIENTS_TEXT } from "@/lib/strings";
 import type { Client } from "../types/client";
 import { useClientForm } from "./useClientForm";
@@ -22,10 +23,18 @@ export function useClientPanel() {
 
   const upload = useDocumentUpload(selectedId);
 
+  // Keep the panel in step with the chat: when the scope changes elsewhere
+  // (command palette, chat header), open that client here too.
+  useEffect(
+    () => onChatFocusRequest((id) => setSelectedId(id || null)),
+    []
+  );
+
   const form = useClientForm((client) => {
     setClients((prev) => [...prev, client]);
-    setSelectedId(client.id);
     setSearchQuery("");
+    setSelectedId(client.id);
+    focusChatOnClient(client.id);
   });
 
   // Deletion is irreversible (removes the stored files too), so always confirm via the dialog.
@@ -107,9 +116,13 @@ export function useClientPanel() {
       ? CLIENTS_TEXT.confirmDeleteClient
       : CLIENTS_TEXT.confirmDeleteDocument;
 
+  // Opening a client also points the chat at it: one notion of "the client
+  // I'm working on" instead of two separate selections.
   function selectClient(id: string) {
-    setSelectedId((prev) => (prev === id ? null : id));
+    const opening = selectedId !== id;
+    setSelectedId(opening ? id : null);
     upload.resetUploadState();
+    if (opening) focusChatOnClient(id);
   }
 
   const q = searchQuery.trim().toLowerCase();

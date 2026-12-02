@@ -27,7 +27,7 @@ export default function ContactCard() {
     <div className="rounded-xl border bg-muted/40 p-4">
       <div className="flex items-center gap-3">
         {photoFailed ? (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-indigo-900 text-lg font-bold text-white">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
             {CONTACT_TEXT.initials}
           </div>
         ) : (
@@ -52,7 +52,7 @@ export default function ContactCard() {
             key={label}
             href={href}
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border bg-background text-[11px] text-muted-foreground transition-colors hover:border-indigo-300 hover:text-indigo-900"
+            className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border bg-background text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Icon className="h-4 w-4" />
             {label}

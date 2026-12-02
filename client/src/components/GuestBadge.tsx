@@ -14,11 +14,11 @@ export default function GuestBadge() {
   return (
     <Badge
       variant="secondary"
-      className="bg-white/15 text-white border border-white/25 hover:bg-white/15 gap-1.5 whitespace-nowrap"
+      className="gap-1.5 whitespace-nowrap border-brand/30 bg-brand-soft font-normal text-foreground hover:bg-brand-soft"
     >
       <span>{GUEST_TEXT.badge}</span>
       {remainingMessages !== null && (
-        <span className="text-white/70 max-md:hidden">
+        <span className="tabular-nums text-muted-foreground max-md:hidden">
           · {GUEST_TEXT.badgeQuota(remainingMessages)}
         </span>
       )}

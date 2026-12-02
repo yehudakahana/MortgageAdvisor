@@ -23,7 +23,7 @@ export function loadChat(scopeId: string): StoredChat | null {
     const parsed = JSON.parse(raw) as Partial<StoredChat>;
     const messages = Array.isArray(parsed.messages) ? parsed.messages.filter(isMessage) : [];
     const history = Array.isArray(parsed.history) ? parsed.history.filter(isMessage) : [];
-    // A lone greeting isn't worth restoring — a fresh one is fetched anyway.
+    // A lone greeting isn't worth restoring - a fresh one is fetched anyway.
     return messages.length > 1 ? { messages, history } : null;
   } catch {
     return null;
@@ -34,7 +34,7 @@ export function saveChat(scopeId: string, chat: StoredChat): void {
   try {
     sessionStorage.setItem(PREFIX + scopeId, JSON.stringify(chat));
   } catch {
-    // Quota or privacy mode — persistence is a convenience, never required.
+    // Quota or privacy mode - persistence is a convenience, never required.
   }
 }
 

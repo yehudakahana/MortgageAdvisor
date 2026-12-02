@@ -16,7 +16,7 @@ function hebrewMessage(err: unknown): string {
 }
 
 // Calm, single-column sign-in: brand mark, one clear primary action, the guest
-// demo as the secondary path. No full-bleed gradient — the form is the page.
+// demo as the secondary path. No full-bleed gradient - the form is the page.
 export default function LoginForm() {
   const { login } = useAuth();
   const [username, setUsername] = useState("");

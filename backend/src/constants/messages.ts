@@ -67,14 +67,14 @@ export const SETTINGS_MESSAGES = {
 
 export const GUEST_MESSAGES = {
   creationFailed: "יצירת חשבון אורח נכשלה, נסו שוב",
-  // Shown when a limit check itself fails (DB error) — not when a limit is hit.
+  // Shown when a limit check itself fails (DB error) - not when a limit is hit.
   limitCheckFailed: "בדיקת מגבלות מצב האורח נכשלה, נסו שוב",
   tooManyGuestAccounts: "נוצרו יותר מדי חשבונות אורח מכתובת זו, נסו שוב מחר",
   clientCapReached: "במצב אורח ניתן ליצור עד 2 לקוחות נוספים",
   uploadCapReached: "במצב אורח ניתן להעלות עד 5 קבצים",
   fileTooLarge: "במצב אורח גודל קובץ מוגבל ל-5MB",
   // The quota window matches the account TTL, so these are the demo's totals,
-  // not a countdown: a guest who exhausts them has no renewal to wait for —
+  // not a countdown: a guest who exhausts them has no renewal to wait for -
   // the account expires first. The exact wait still goes out as Retry-After.
   chatCapReached:
     `הגעתם למגבלת ${GUEST_LIMITS.chatPerWindow} ההודעות של ההדגמה. ` +
@@ -93,9 +93,9 @@ export const CHAT_MESSAGES = {
   messageTooLong: "ההודעה ארוכה מדי (מקסימום 4,000 תווים)",
   invalidClientId: "מזהה הלקוח אינו תקין",
   requestFailed: "בקשת הצ'אט נכשלה",
-  greetingGlobal: "שלום! אני קאיה, עוזרת יועץ המשכנתאות שלך. במה אוכל לעזור?",
+  greetingGlobal: "היי, אני קאיה. אפשר לשאול אותי על כל הלקוחות שלך.",
   greetingScoped: (clientName: string) =>
-    `שלום! אני קאיה. אני כעת מתמקדת בלקוח ${clientName}. במה אוכל לעזור?`,
+    `היי, אני קאיה. השאלות עכשיו יהיו על ${clientName}.`,
 };
 
 export const VALIDATION_MESSAGES = {

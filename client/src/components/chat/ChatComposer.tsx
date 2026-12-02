@@ -13,7 +13,7 @@ interface Props {
 const MAX_HEIGHT_PX = 200;
 
 // A single rounded field with the send/stop control inside it. The textarea
-// grows with its content up to a cap (JS sizing — `field-sizing: content` is
+// grows with its content up to a cap (JS sizing - `field-sizing: content` is
 // not Baseline yet). While a reply is pending the button becomes "stop".
 const ChatComposer = forwardRef<HTMLTextAreaElement, Props>(function ChatComposer(
   { value, onChange, onSend, onStop, loading },

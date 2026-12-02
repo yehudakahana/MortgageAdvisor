@@ -104,7 +104,7 @@ export async function uploadDocument(req: Request, res: Response) {
   }
   res.status(201).json(updated);
 
-  // Non-blocking background extraction — never delays the upload response.
+  // Non-blocking background extraction - never delays the upload response.
   // Reuses the in-memory buffer, so no disk read is involved.
   void (async () => {
     try {

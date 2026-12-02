@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
-  // hover: styles only on devices that can hover — no "stuck" hover after a
+  // hover: styles only on devices that can hover - no "stuck" hover after a
   // tap on phones.
   future: { hoverOnlyWhenSupported: true },
   content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],

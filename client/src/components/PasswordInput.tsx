@@ -11,7 +11,7 @@ interface Props {
   describedBy?: string;
 }
 
-// Password field with a show/hide toggle and a Caps Lock warning — the two
+// Password field with a show/hide toggle and a Caps Lock warning - the two
 // things that cause most "wrong password" errors.
 export default function PasswordInput({ value, onChange, invalid, describedBy }: Props) {
   const [visible, setVisible] = useState(false);

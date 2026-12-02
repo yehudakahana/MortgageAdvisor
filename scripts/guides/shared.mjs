@@ -4,7 +4,7 @@
 const CHAT_REPLY = {
   role: "assistant",
   content:
-    "## סיכום תיק — דנה כהן\n\n" +
+    "## סיכום תיק: דנה כהן\n\n" +
     "לפי תלוש השכר של **אוקטובר 2026**:\n\n" +
     "- שכר ברוטו: **18,300 ₪**\n- שכר נטו: **12,450 ₪**\n\n" +
     "| חודש | ברוטו | נטו |\n|---|---|---|\n| 10/2026 | 18,300 ₪ | 12,450 ₪ |\n\n" +
@@ -60,4 +60,11 @@ export async function login(page, base) {
 }
 
 export const sidebar = (page) => page.getByRole("complementary", { name: "לקוחות" });
+
+// Opens a client in the sidebar without toggling it closed: the chat may
+// already have opened it (the first client is the default scope).
+export async function openClient(page, name) {
+  const row = sidebar(page).getByRole("button", { name: new RegExp(`^${name}`) });
+  if ((await row.getAttribute("aria-expanded")) !== "true") await row.click();
+}
 export const settle = (page) => page.waitForTimeout(500);

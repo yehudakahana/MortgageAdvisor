@@ -26,7 +26,7 @@ export async function uploadDocument(clientId: string, form: FormData) {
       const body = await res.json();
       if (typeof body?.error === "string") message = body.error;
     } catch {
-      // non-JSON body (proxy/HTML error page) — leave message empty
+      // non-JSON body (proxy/HTML error page) - leave message empty
     }
     throw new Error(message);
   }

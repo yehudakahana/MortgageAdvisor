@@ -17,8 +17,8 @@ interface Props {
 }
 
 // Quiet app bar: brand on the start side, search in the middle, a few icon
-// actions on the end. Neutral surface + hairline border — no gradient, no
-// shadow — so the conversation, not the chrome, carries the screen.
+// actions on the end. Neutral surface + hairline border - no gradient, no
+// shadow - so the conversation, not the chrome, carries the screen.
 export default function AppHeader({ onOpenPalette, onOpenSettings, onOpenHelp, onOpenClients }: Props) {
   const { username, isGuest, logout } = useAuth();
   const [dark, setDark] = useState(isDarkActive);

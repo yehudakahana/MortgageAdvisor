@@ -9,7 +9,7 @@ import { formatUploadError, type FlowReport, type FlowStage, type UploadResult }
 export type { FlowReport, FlowStage, UploadResult } from "@/lib/uploadFlow";
 
 // Document upload (file picker or drag-and-drop), extraction polling, and the
-// document check against the advisor's rules — automatic after an upload, or
+// document check against the advisor's rules - automatic after an upload, or
 // on demand from the client's toolbar.
 export function useDocumentUpload(selectedId: string | null) {
   const { clients, setClients } = useClients();

@@ -1,7 +1,7 @@
 // The main-screen tour (desktop): one entry per screenshot, in display order.
 // File names must match client/src/lib/guides.ts. Each step drives the page
 // into the state to show and (optionally) spotlights the element it explains.
-import { clearSpotlight, login, settle, sidebar, spotlight } from "./shared.mjs";
+import { clearSpotlight, login, openClient, settle, sidebar, spotlight } from "./shared.mjs";
 
 export const TOUR = [
   {
@@ -16,7 +16,7 @@ export const TOUR = [
   {
     file: "2",
     async capture(page) {
-      await sidebar(page).getByRole("button", { name: /^דנה כהן/ }).click();
+      await openClient(page, "דנה כהן");
       await settle(page);
       await spotlight(page, sidebar(page).locator("li").first(), 2);
     },
@@ -40,7 +40,7 @@ export const TOUR = [
   {
     file: "5",
     async capture(page) {
-      await page.getByRole("button", { name: "סכמי לי את כל המסמכים של הלקוח" }).click();
+      await page.getByRole("button", { name: "תסכמי לי את המסמכים בתיק" }).click();
       await page.getByText("חסרים תלושי שכר של אוגוסט").waitFor();
       await settle(page);
       await spotlight(page, page.getByRole("region", { name: "השיחה עם קאיה" }), -2);

@@ -13,7 +13,7 @@ import { CHAT_MESSAGES, CLIENT_MESSAGES } from "../constants/messages";
 const router = Router();
 
 // Rolling chat window: only the latest N messages are sent to the LLM to keep
-// token usage and input costs stable. This trims the in-memory payload only —
+// token usage and input costs stable. This trims the in-memory payload only -
 // the full history is never persisted server-side, so nothing is lost.
 const CHAT_HISTORY_LIMIT = 15;
 
@@ -32,7 +32,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
 
 // Window the history and make it a valid conversation for both providers:
 // keep the latest N turns, trim oversized items, and drop leading assistant
-// turns (Claude requires the first message to come from the user — a window
+// turns (Claude requires the first message to come from the user - a window
 // that starts mid-pair would otherwise fail the whole request).
 // Exported for unit tests.
 export function prepareHistory(raw: unknown): ChatMessage[] {
@@ -84,12 +84,12 @@ router.post("/", llmRateLimit, guestPromptCap, guestChatCap, async (req: Request
       chatHistory: windowedHistory,
       userMessage: message,
       advisorRules: await loadAdvisorRules(req.user?.username),
-      // Output cap for guests — keeps demo replies (and cost) small.
+      // Output cap for guests - keeps demo replies (and cost) small.
       maxTokens: req.user?.isGuest ? GUEST_LIMITS.maxTokens : undefined,
     });
 
     // `llm` tells the client which model actually answered (fallbacks included).
-    // Guests also get their remaining hourly quota (set by guestChatCap) —
+    // Guests also get their remaining hourly quota (set by guestChatCap) -
     // the frontend badge's single source of truth.
     res.json({
       role: "assistant",
@@ -115,7 +115,7 @@ router.post("/", llmRateLimit, guestPromptCap, guestChatCap, async (req: Request
 // Clear Chat / New Topic: the backend holds no per-client chat state (history
 // lives in the request payload), so "resetting" means handing the client a
 // clean, empty history to continue with. Static client data (extractedData) is
-// never touched here — a non-destructive acknowledgment, not a deletion.
+// never touched here - a non-destructive acknowledgment, not a deletion.
 router.post("/reset", async (req: Request, res: Response) => {
   const { clientId } = (req.body ?? {}) as Record<string, unknown>;
   if (!isOptionalString(clientId)) return res.status(400).json({ error: CHAT_MESSAGES.invalidClientId });

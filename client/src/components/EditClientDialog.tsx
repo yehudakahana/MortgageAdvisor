@@ -21,10 +21,14 @@ export default function EditClientDialog({ client, onClose }: { client: Client |
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // Reset only when a different client opens. The `client` object itself is
+  // replaced on every list refresh (e.g. extraction polling), and keying on
+  // it would wipe whatever the advisor is typing.
   useEffect(() => {
     if (client) setForm({ name: client.name, phone: client.phone, email: client.email ?? "", notes: client.notes ?? "" });
     setError("");
-  }, [client]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client?.id]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

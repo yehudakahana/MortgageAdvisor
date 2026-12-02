@@ -9,7 +9,7 @@ export interface LLMSourceInfo {
   usedFallback?: boolean;
 }
 
-// Small caption telling the user which model actually produced a result —
+// Small caption telling the user which model actually produced a result -
 // shown on chat replies and document extractions, fallbacks included.
 export default function LLMSourceNote({ source, className }: { source: LLMSourceInfo; className?: string }) {
   return (

@@ -5,7 +5,7 @@ export const GUEST_ID_PREFIX = "guest_";
 // Owner of shared demo records (the template client). Never a real login.
 export const SYSTEM_USER_ID = "system";
 
-// R2 keys under this prefix are shared read-only demo files — they are cloned
+// R2 keys under this prefix are shared read-only demo files - they are cloned
 // by reference into guest accounts and must never be deleted.
 export const SAMPLE_KEY_PREFIX = "samples/";
 
@@ -35,5 +35,5 @@ export const GUEST_LIMITS = {
 };
 
 // The cleanup sweep runs inside a public request, so it must never grow with
-// the backlog — it deletes at most this many expired guests per call.
+// the backlog - it deletes at most this many expired guests per call.
 export const GUEST_CLEANUP_BATCH = 20;

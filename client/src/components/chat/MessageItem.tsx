@@ -16,7 +16,7 @@ interface Props {
 
 // One turn. The advisor's own words sit in a quiet neutral bubble on the end
 // side; Kaya's answers are plain reading text with a small action row (copy,
-// model note) — the Claude/ChatGPT pattern, so long answers read like a page.
+// model note) - the Claude/ChatGPT pattern, so long answers read like a page.
 export default function MessageItem({ message, onRetry, quiet }: Props) {
   const [copied, setCopied] = useState(false);
 

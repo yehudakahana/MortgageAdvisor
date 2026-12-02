@@ -29,7 +29,7 @@ export default function DocumentDropzone({ upload }: { upload: ReturnType<typeof
       : DOCUMENTS_TEXT.choosePdf;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-tour="dropzone">
       <h3 className="text-xs font-medium text-muted-foreground">{DOCUMENTS_TEXT.uploadTitle}</h3>
       <Select value={upload.uploadType} onValueChange={upload.setUploadType}>
         <SelectTrigger aria-label={DOCUMENTS_TEXT.uploadTitle} className="h-9 w-full text-sm max-md:h-11">

@@ -25,7 +25,7 @@ export default function Chat() {
   }, [messages, scrollToBottom]);
 
   return (
-    <section aria-label={CHAT_TEXT.messagesLabel} className="relative flex min-w-0 flex-1 flex-col bg-background">
+    <section aria-label={CHAT_TEXT.messagesLabel} className="relative flex min-w-0 flex-1 flex-col">
       <ChatHeader
         clients={clients}
         scopeId={scopeId}

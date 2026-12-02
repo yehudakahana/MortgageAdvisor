@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CONTACT_LINKS } from "@/lib/contact";
 import { CONTACT_TEXT } from "@/lib/strings";
 
@@ -12,53 +13,58 @@ function LinkedInIcon({ className }: { className?: string }) {
   );
 }
 
-const actions = [
+const secondary = [
   { href: CONTACT_LINKS.phone, label: CONTACT_TEXT.call, Icon: Phone, external: false },
-  { href: CONTACT_LINKS.whatsapp, label: CONTACT_TEXT.whatsapp, Icon: MessageCircle, external: true },
   { href: `mailto:${CONTACT_LINKS.email}`, label: CONTACT_TEXT.email, Icon: Mail, external: false },
   { href: CONTACT_LINKS.linkedin, label: CONTACT_TEXT.linkedin, Icon: LinkedInIcon, external: true },
 ];
 
-// Compact contact card: photo (or initials), name, role and icon actions.
+const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+// A personal contact card: who answers, one clear primary channel (WhatsApp —
+// the fastest reply), and the other channels as quiet icon buttons.
 export default function ContactCard() {
   const [photoFailed, setPhotoFailed] = useState(false);
 
   return (
-    <div className="rounded-xl border bg-muted/40 p-4">
+    <div className="rounded-xl border bg-card p-4">
       <div className="flex items-center gap-3">
         {photoFailed ? (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-[15px] font-medium text-primary-foreground ring-2 ring-brand ring-offset-2 ring-offset-card">
             {CONTACT_TEXT.initials}
-          </div>
+          </span>
         ) : (
           <img
             src={CONTACT_LINKS.photo}
             alt={CONTACT_TEXT.name}
             onError={() => setPhotoFailed(true)}
-            className="h-14 w-14 shrink-0 rounded-full object-cover"
+            className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-brand ring-offset-2 ring-offset-card"
           />
         )}
         <div className="min-w-0">
-          <p className="font-semibold leading-tight">{CONTACT_TEXT.name}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{CONTACT_TEXT.role}</p>
-          <p className="mt-1 text-xs text-muted-foreground" dir="ltr">
-            {CONTACT_LINKS.phoneDisplay} · {CONTACT_LINKS.email}
-          </p>
+          <p className="font-medium leading-tight">{CONTACT_TEXT.name}</p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{CONTACT_TEXT.role}</p>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-2">
-        {actions.map(({ href, label, Icon, external }) => (
-          <a
-            key={label}
-            href={href}
-            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border bg-background text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <Icon className="h-4 w-4" />
-            {label}
+      <p className="mt-3 text-sm text-muted-foreground">{CONTACT_TEXT.pitch}</p>
+      <div className="mt-4 flex gap-2">
+        <Button asChild className="h-10 flex-1">
+          <a href={CONTACT_LINKS.whatsapp} {...EXTERNAL}>
+            <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
+            {CONTACT_TEXT.whatsapp}
           </a>
+        </Button>
+        {secondary.map(({ href, label, Icon, external }) => (
+          <Button key={label} asChild variant="outline" size="icon" className="h-10 w-10 shrink-0">
+            <a href={href} aria-label={label} title={label} {...(external ? EXTERNAL : {})}>
+              <Icon className="h-4 w-4" />
+            </a>
+          </Button>
         ))}
       </div>
+      <p className="mt-3 text-xs text-muted-foreground" dir="ltr" style={{ textAlign: "end" }}>
+        {CONTACT_LINKS.phoneDisplay} · {CONTACT_LINKS.email}
+      </p>
     </div>
   );
 }

@@ -59,7 +59,7 @@ export default function LoginForm() {
   const clearError = () => error && setError("");
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-[22rem]">
         <BrandMark size="lg" />
         <h1 className="mt-6 text-2xl font-medium tracking-tight">{APP_TEXT.title}</h1>

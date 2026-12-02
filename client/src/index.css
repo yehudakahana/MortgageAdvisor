@@ -15,7 +15,7 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: 210 20% 98%;
+    --background: 188 40% 94.5%;
     --foreground: 215 28% 12%;
     --card: 0 0% 100%;
     --card-foreground: 215 28% 12%;
@@ -23,16 +23,16 @@
     --popover-foreground: 215 28% 12%;
     --primary: 215 28% 14%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 16% 95%;
+    --secondary: 190 24% 92%;
     --secondary-foreground: 215 28% 12%;
-    --muted: 210 16% 95%;
-    --muted-foreground: 215 12% 40%;
-    --accent: 210 16% 94%;
+    --muted: 190 24% 93%;
+    --muted-foreground: 205 14% 36%;
+    --accent: 190 26% 92%;
     --accent-foreground: 215 28% 12%;
     --destructive: 0 68% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 14% 89%;
-    --input: 214 14% 86%;
+    --border: 195 18% 86%;
+    --input: 195 16% 82%;
     --ring: 184 64% 30%;
     --brand: 184 64% 28%;
     --brand-soft: 184 45% 94%;
@@ -76,6 +76,10 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* A light ice-teal canvas with a quiet tone shift (same neutral family,
+       no hue jump): alive, not white. Cards stay white so content pops. */
+    background-image: linear-gradient(165deg, hsl(184 48% 94.5%) 0%, hsl(196 42% 94.5%) 55%, hsl(212 38% 95%) 100%);
+    background-attachment: fixed;
     direction: rtl;
     font-size: 16px;
     line-height: 1.55;
@@ -86,6 +90,10 @@
   ::selection {
     background: hsl(var(--brand) / 0.18);
   }
+}
+
+.dark body {
+  background-image: linear-gradient(180deg, hsl(200 26% 9%), hsl(218 24% 7%));
 }
 
 /* Motion that only explains state; honour the OS "reduce motion" setting. */

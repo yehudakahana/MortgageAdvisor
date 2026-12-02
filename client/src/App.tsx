@@ -30,7 +30,7 @@ export default function App() {
   return (
     <GuestModeProvider>
       <ClientsProvider>
-        <div className="flex h-dvh flex-col bg-background">
+        <div className="flex h-dvh flex-col">
           <AppHeader
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}

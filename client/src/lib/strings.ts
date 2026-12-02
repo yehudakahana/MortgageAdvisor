@@ -264,24 +264,41 @@ export const ERROR_BOUNDARY_TEXT = {
 
 export const HELP_TEXT = {
   open: "עזרה ויצירת קשר",
-  title: "עזרה ויצירת קשר",
-  description: "מדריכים קצרים לשימוש במערכת, ודרכים ליצור קשר.",
-  guidesHeading: "מדריכי שימוש",
+  title: "עזרה",
+  description: "מדריכים קצרים, קיצורי מקלדת ודרכים ליצור קשר.",
+  introTitle: "איך אפשר לעזור?",
+  introText: "מתחילים מהסיור — שתי דקות, ואתם מכירים את כל המסך.",
+  guidesHeading: "מדריכים",
   noGuides: "המדריכים יעלו בקרוב.",
-  contactHeading: "יצירת קשר",
-  back: "חזרה למדריכים",
-  prev: "התמונה הקודמת",
-  next: "התמונה הבאה",
+  contactHeading: "צריכים עזרה אישית?",
+  shortcutsHeading: "קיצורי מקלדת",
+  back: "חזרה",
+  prev: "הקודם",
+  next: "הבא",
+  finish: "סיום",
   counter: (current: number, total: number) => `${current} מתוך ${total}`,
   imageAlt: (title: string, n: number) => `${title}, שלב ${n}`,
-  stepsCount: (n: number) => `${n} שלבים`,
+  stepsCount: (n: number) => `${n} צעדים`,
+  readMinutes: (n: number) => `קריאה של ${n === 1 ? "דקה" : `${n} דקות`}`,
+  documentMeta: "עמוד אחד · להורדה",
+  download: "הורדה",
+  goToStep: (n: number) => `מעבר לצעד ${n}`,
   loginHowItWorks: "איך זה עובד?",
   loginContact: "יצירת קשר",
 };
 
+// Keyboard shortcuts listed in the help area. Keys render as keycaps (LTR).
+export const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ["Ctrl", "K"], label: "חיפוש לקוח או פעולה" },
+  { keys: ["Enter"], label: "שליחת הודעה" },
+  { keys: ["Shift", "Enter"], label: "שורה חדשה בהודעה" },
+  { keys: ["Esc"], label: "סגירת חלון" },
+];
+
 export const CONTACT_TEXT = {
   name: "יהודה כהנא",
   role: "פיתוח ותמיכה · kay.ai",
+  pitch: "שאלה, תקלה או רעיון לשיפור — מוזמנים לפנות ישירות.",
   initials: "יכ",
   call: "התקשרות",
   whatsapp: "וואטסאפ",

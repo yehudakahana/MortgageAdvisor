@@ -1,62 +1,61 @@
 import { useState } from "react";
-import { BookOpen, ChevronLeft, PlayCircle } from "lucide-react";
 import { GUIDES, type Guide } from "@/lib/guides";
 import { HELP_TEXT } from "@/lib/strings";
+import BrandMark from "../layout/BrandMark";
 import ContactCard from "./ContactCard";
-import GuideCarousel from "./GuideCarousel";
-import GuideText from "./GuideText";
+import GuideCard from "./GuideCard";
+import GuideViewer from "./GuideViewer";
+import ShortcutsList from "./ShortcutsList";
 
-// Shared body of the help sheet (app) and help dialog (login page):
-// guide list on top, contact card below. Opening a guide swaps the list
-// for its carousel; the contact card stays out of the way meanwhile.
+// Shared body of the help sheet (app) and help dialog (login page): a short
+// welcome, the guides as cards (the tour featured first), keyboard shortcuts,
+// and a personal contact card. A guide opens in a large viewer on top, so the
+// list keeps its place when you come back.
 export default function HelpContent() {
   const [active, setActive] = useState<Guide | null>(null);
-
-  if (active) {
-    return active.images.length > 0 ? (
-      <GuideCarousel guide={active} onBack={() => setActive(null)} />
-    ) : (
-      <GuideText guide={active} onBack={() => setActive(null)} />
-    );
-  }
+  const [featured, ...rest] = GUIDES;
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-muted-foreground">{HELP_TEXT.guidesHeading}</h3>
+    <div className="space-y-8">
+      <div className="flex items-start gap-3">
+        <BrandMark />
+        <div>
+          <p className="text-[15px] font-medium">{HELP_TEXT.introTitle}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{HELP_TEXT.introText}</p>
+        </div>
+      </div>
+
+      <section aria-labelledby="help-guides" className="space-y-3">
+        <h3 id="help-guides" className="text-xs font-medium text-muted-foreground">{HELP_TEXT.guidesHeading}</h3>
         {GUIDES.length === 0 ? (
           <p className="text-sm text-muted-foreground">{HELP_TEXT.noGuides}</p>
         ) : (
-          <ul className="space-y-1.5">
-            {GUIDES.map((guide) => (
+          <ul className="space-y-2.5">
+            {featured && (
+              <li>
+                <GuideCard guide={featured} featured onOpen={() => setActive(featured)} />
+              </li>
+            )}
+            {rest.map((guide) => (
               <li key={guide.id}>
-                <button
-                  type="button"
-                  onClick={() => setActive(guide)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2 text-start transition-colors hover:bg-accent"
-                >
-                  {guide.images.length > 0 ? (
-                    <PlayCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
-                  ) : (
-                    <BookOpen className="h-5 w-5 shrink-0 text-muted-foreground" />
-                  )}
-                  <span className="flex-1 text-sm font-medium">{guide.title}</span>
-                  {guide.images.length > 0 && (
-                    <span className="text-xs text-muted-foreground">
-                      {HELP_TEXT.stepsCount(guide.images.length)}
-                    </span>
-                  )}
-                  <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
+                <GuideCard guide={guide} onOpen={() => setActive(guide)} />
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-muted-foreground">{HELP_TEXT.contactHeading}</h3>
+
+      <section aria-labelledby="help-shortcuts" className="space-y-3 max-md:hidden">
+        <h3 id="help-shortcuts" className="text-xs font-medium text-muted-foreground">{HELP_TEXT.shortcutsHeading}</h3>
+        <ShortcutsList />
+      </section>
+
+      <section aria-labelledby="help-contact" className="space-y-3">
+        <h3 id="help-contact" className="text-xs font-medium text-muted-foreground">{HELP_TEXT.contactHeading}</h3>
         <ContactCard />
       </section>
+
+      <GuideViewer guide={active} onClose={() => setActive(null)} />
     </div>
   );
 }

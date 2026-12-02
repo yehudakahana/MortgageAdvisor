@@ -69,6 +69,7 @@ The client follows one design system. Keep new UI inside it:
 - **Spacing on the 4px grid**; radii nest (controls 8–10, cards 12–16, dialogs 16+).
 - **Category color = a small dot**, not a filled badge. Success is quiet; only problems draw the eye.
 - Dialogs/menus use the Radix primitives in `components/ui/` (focus trap, Esc, return focus). Hebrew text still lives only in `lib/strings.ts`.
+- **Help screenshots are generated, not hand-made:** after any visible UI change run `npm run guides` (scripts/guides/) to refresh `client/public/guides/` (desktop tour, phone tour in `tour/m/`, overview). Tour captions live in `client/src/lib/guides.ts`; the step order must match `scripts/guides/tour.mjs` and `tourMobile.mjs`.
 
 ## Commands
 See [`.claude/commands/`](./commands/) for all slash commands.

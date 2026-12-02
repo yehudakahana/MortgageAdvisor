@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+      <div className="flex h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="text-lg font-semibold text-foreground">{ERROR_BOUNDARY_TEXT.title}</h1>
         <p className="text-sm text-muted-foreground">{ERROR_BOUNDARY_TEXT.hint}</p>
         <Button onClick={() => window.location.reload()} className="gap-2">

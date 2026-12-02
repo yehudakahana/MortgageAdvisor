@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { APP_TEXT } from "@/lib/strings";
 
-// The kay.ai mark: Kaya's initial in ink, ringed with the teal of her avatar —
+// The kay.ai mark: Kaya's initial in ink, ringed with the teal of her avatar -
 // the one place the brand accent is used as decoration.
 export default function BrandMark({ size = "md" }: { size?: "md" | "lg" }) {
   return (

@@ -10,7 +10,10 @@ describe("chatErrorText", () => {
   });
 
   it("shows server Hebrew messages for 400/429 and flags only guest quota exhaustion", () => {
-    const quota = Object.assign(new Error("הגעתם למגבלת 20 ההודעות של ההדגמה."), { status: 429 });
+    const quota = Object.assign(new Error("הגעתם למגבלת 20 ההודעות של ההדגמה."), {
+      status: 429,
+      code: "guest_quota_exhausted",
+    });
     const burst = Object.assign(new Error("יותר מדי בקשות בזמן קצר"), { status: 429 });
     expect(chatErrorText(quota)).toEqual({ content: quota.message, quotaHit: true });
     expect(chatErrorText(burst).quotaHit).toBe(false);

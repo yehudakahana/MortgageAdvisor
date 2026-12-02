@@ -13,7 +13,7 @@ import { GuestModeProvider } from "./context/GuestModeContext";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useHotkey } from "./hooks/useHotkey";
 
-// App shell: quiet header, clients sidebar on the start side (right in RTL —
+// App shell: quiet header, clients sidebar on the start side (right in RTL -
 // where the eye starts), the conversation as the main surface. On mobile the
 // sidebar becomes a drawer. ClientPanel mounts in exactly one place to avoid
 // double data fetching.
@@ -24,7 +24,7 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // Ctrl/Cmd+K anywhere — the cmdk convention.
+  // Ctrl/Cmd+K anywhere - the cmdk convention.
   useHotkey("k", () => setPaletteOpen((open) => !open));
 
   return (

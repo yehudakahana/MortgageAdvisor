@@ -21,7 +21,7 @@ const secondary = [
 
 const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-// A personal contact card: who answers, one clear primary channel (WhatsApp —
+// A personal contact card: who answers, one clear primary channel (WhatsApp -
 // the fastest reply), and the other channels as quiet icon buttons.
 export default function ContactCard() {
   const [photoFailed, setPhotoFailed] = useState(false);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Regenerates every image in the help area from the REAL current UI:
- *   client/public/guides/tour/*.png      — the main-screen tour (spotlighted)
- *   client/public/guides/tour/m/*.png    — the same tour on a phone
- *   client/public/guides/overview/1.png  — the one-page product overview
+ *   client/public/guides/tour/*.png      - the main-screen tour (spotlighted)
+ *   client/public/guides/tour/m/*.png    - the same tour on a phone
+ *   client/public/guides/overview/1.png  - the one-page product overview
  *
  *   npm run guides
  *

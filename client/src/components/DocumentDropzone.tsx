@@ -43,7 +43,11 @@ export default function DocumentDropzone({ upload }: { upload: ReturnType<typeof
       </Select>
       <label
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(e) => {
+          // dragleave also fires when moving onto a child (icon, text); only
+          // reset when the pointer really leaves the drop zone.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+        }}
         onDrop={onDrop}
         className={cn(
           "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-5 text-center transition-colors focus-within:ring-2 focus-within:ring-ring",

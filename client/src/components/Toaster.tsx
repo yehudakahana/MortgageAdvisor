@@ -4,16 +4,15 @@ import { cn } from "@/lib/utils";
 import { subscribe, dismissToast, type Toast } from "@/lib/toast";
 import { COMMON_TEXT } from "@/lib/strings";
 
-// Renders the active toasts (sonner-style: one neutral card, a status dot, and
-// a polite live region so screen readers hear them without being interrupted;
-// errors use role="alert"). Mount once, near the app root.
+// Renders the active toasts (sonner-style: one neutral card and a status dot).
+// Each toast is its own live region: role="status" (polite) for success,
+// role="alert" for errors. Mount once, near the app root.
 export default function Toaster() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   useEffect(() => subscribe(setToasts), []);
 
   return (
     <div
-      aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] mx-auto flex w-[calc(100%-2rem)] max-w-sm flex-col items-center gap-2 max-md:bottom-[max(env(safe-area-inset-bottom),1rem)]"
     >
       {toasts.map((t) => (

@@ -3,8 +3,8 @@ import { Document } from "../types";
 
 // Helpers shared by the upload and re-extract flows.
 
-// busboy (via multer) decodes multipart filenames as latin1, so UTF-8 names —
-// typically Hebrew here — arrive as mojibake ("×§×××¥ ..."). Re-encode the
+// busboy (via multer) decodes multipart filenames as latin1, so UTF-8 names -
+// typically Hebrew here - arrive as mojibake ("×§×××¥ ..."). Re-encode the
 // latin1 bytes back to UTF-8 to recover the original name. If the string already
 // contains chars outside the latin1 range it was decoded correctly, so leave it.
 export function decodeOriginalName(name: string): string {
@@ -23,7 +23,7 @@ export function formatExtractionError(err: unknown): string {
     const message = parsed?.error?.message;
     if (typeof message === "string" && message.trim()) return message;
   } catch {
-    // not JSON — fall through to the raw string
+    // not JSON - fall through to the raw string
   }
   return raw;
 }

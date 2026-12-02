@@ -1,4 +1,4 @@
-import { clearSpotlight, login, settle, sidebar, spotlight } from "./shared.mjs";
+import { clearSpotlight, login, openClient, settle, sidebar, spotlight } from "./shared.mjs";
 
 // The same eight steps on a phone (390×844): the clients list is a drawer
 // there, and search opens from the header icon. Saved as tour/m/<n>.png and
@@ -8,7 +8,7 @@ const drawer = async (page) => {
   await settle(page);
 };
 const openDana = async (page) => {
-  await sidebar(page).getByRole("button", { name: /^דנה כהן/ }).click();
+  await openClient(page, "דנה כהן");
   await settle(page);
 };
 const escape = (n) => async (page) => {
@@ -57,7 +57,7 @@ export const MOBILE_TOUR = [
   {
     file: "m/5",
     async capture(page) {
-      await page.getByRole("button", { name: "סכמי לי את כל המסמכים של הלקוח" }).click();
+      await page.getByRole("button", { name: "תסכמי לי את המסמכים בתיק" }).click();
       await page.getByText("חסרים תלושי שכר של אוגוסט").waitFor();
       await settle(page);
       await spotlight(page, page.getByRole("region", { name: "השיחה עם קאיה" }), -2);

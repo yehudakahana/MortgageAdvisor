@@ -24,7 +24,7 @@ function minutesUntilReset(windowStart: Date, now: number): number {
 // the same account and therefore the same counters. An in-memory store would
 // also lose them on every redeploy.
 //
-// Not transactional — two truly simultaneous requests from one guest can both
+// Not transactional - two truly simultaneous requests from one guest can both
 // pass the check. That is an acceptable off-by-one on a demo quota; the cost
 // ceiling it exists to protect is still bounded.
 export async function consumeGuestQuota(

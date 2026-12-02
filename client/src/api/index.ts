@@ -8,7 +8,7 @@ import { GUEST_TEXT } from "@/lib/strings";
 
 export const BASE = `${(import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")}/api`;
 
-// Which LLM actually produced a reply/extraction (fallbacks included) — sent
+// Which LLM actually produced a reply/extraction (fallbacks included) - sent
 // by the backend so the UI can show the model in use.
 export type LLMSource = { provider: string; model: string; usedFallback?: boolean };
 
@@ -28,17 +28,19 @@ export type ChatReply = ChatMessage & { remainingMessages?: number };
 // HTTP status, so callers can show the real reason (guest caps, quotas).
 export async function apiError(res: Response, fallback: string): Promise<Error> {
   let message = fallback;
+  let code: string | undefined;
   try {
     const body = await res.json();
     if (typeof body?.error === "string" && body.error) message = body.error;
+    if (typeof body?.code === "string") code = body.code;
   } catch {
-    // non-JSON body (proxy/HTML error page) — keep the fallback
+    // non-JSON body (proxy/HTML error page): keep the fallback
   }
-  return Object.assign(new Error(message), { status: res.status });
+  return Object.assign(new Error(message), { status: res.status, code });
 }
 
 // Wraps fetch to inject the Bearer token and auto-logout on auth failure.
-// Only 401 clears the session — 403 now means a guest-mode cap, which the
+// Only 401 clears the session - 403 now means a guest-mode cap, which the
 // caller shows in place. Guests get an expiry toast (cleaned-up account).
 export async function authFetch(input: string, init: RequestInit = {}) {
   const token = localStorage.getItem("user_token");
@@ -62,7 +64,7 @@ export async function authFetch(input: string, init: RequestInit = {}) {
 export async function loginAsGuest() {
   // deviceId lets the backend resume this browser's existing guest account
   // (same data, same remaining TTL, same quota counters) rather than create a
-  // new one — without it the caps reset on every sign-in.
+  // new one - without it the caps reset on every sign-in.
   const res = await fetch(`${BASE}/auth/guest`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

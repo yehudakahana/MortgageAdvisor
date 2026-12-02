@@ -27,7 +27,7 @@ function tooLong(fields: Partial<Record<keyof typeof CLIENT_FIELD_LIMITS, unknow
   });
 }
 
-// Every query below is scoped by userId — a record owned by another user is
+// Every query below is scoped by userId - a record owned by another user is
 // indistinguishable from a missing one (404), never a 403 that leaks existence.
 router.get("/", async (req: Request, res: Response) => {
   try {
@@ -123,7 +123,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
       userId: ownerOf(req),
     });
     if (!deleted) return res.status(404).json({ error: CLIENT_MESSAGES.notFound });
-    // Best-effort R2 cleanup — never fail the response over storage errors.
+    // Best-effort R2 cleanup - never fail the response over storage errors.
     // Shared sample files are skipped inside safeDeleteObject.
     for (const doc of deleted.documents) {
       if (doc.key) await safeDeleteObject(doc.key);

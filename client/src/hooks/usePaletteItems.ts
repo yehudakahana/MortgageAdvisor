@@ -17,7 +17,7 @@ export interface PaletteItem {
 }
 
 // Everything the command palette can do: jump the chat to a client, or run an
-// app-level action. Clients come first — that's what advisors search for.
+// app-level action. Clients come first - that's what advisors search for.
 export function usePaletteItems({ onOpenSettings, onOpenHelp }: { onOpenSettings: () => void; onOpenHelp: () => void }) {
   const { clients } = useClients();
   const { logout } = useAuth();

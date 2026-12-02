@@ -38,7 +38,7 @@ export function setTheme(choice: ThemeChoice): void {
     if (choice === "system") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, choice);
   } catch {
-    // private mode — the choice just won't persist
+    // private mode - the choice just won't persist
   }
   applyTheme(choice);
 }

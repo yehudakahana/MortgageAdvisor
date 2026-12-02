@@ -5,7 +5,7 @@ import { useGuestMode } from "../context/GuestModeContext";
 import { CHAT_TEXT } from "@/lib/strings";
 import { toast } from "@/lib/toast";
 import { chatErrorText } from "@/lib/chatErrors";
-import { onChatFocusRequest, onNewConversationRequest } from "@/lib/chatEvents";
+import { announceChatScope, onChatFocusRequest, onNewConversationRequest } from "@/lib/chatEvents";
 import * as chatStorage from "@/lib/chatStorage";
 
 // Shown only when the server greeting (/api/chat/reset) fails to load.
@@ -29,7 +29,7 @@ export function useChat() {
   const scopeRef = useRef(scopeId);
   scopeRef.current = scopeId;
 
-  // Persist the visible transcript per scope (sessionStorage — see chatStorage).
+  // Persist the visible transcript per scope (sessionStorage - see chatStorage).
   useEffect(() => {
     if (messages.length > 1) chatStorage.saveChat(scopeId, { messages, history: historyRef.current });
   }, [messages, scopeId]);
@@ -64,6 +64,7 @@ export function useChat() {
 
   function changeScope(id: string) {
     setScopeId(id);
+    announceChatScope(id);
     void startFresh(id);
   }
 

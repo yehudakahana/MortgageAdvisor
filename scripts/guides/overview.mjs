@@ -56,7 +56,7 @@ footer b{color:var(--ink);font-weight:500}
 }
 
 export async function renderOverview(browser, appPage, base, root, outFile) {
-  // Hero: the app as it really looks — a client open and a finished answer.
+  // Hero: the app as it really looks - a client open and a finished answer.
   const hero = await appPage.screenshot({ type: "jpeg", quality: 90 });
   const heroUrl = `data:image/jpeg;base64,${hero.toString("base64")}`;
   const fontDir = path.join(root, "client/node_modules/@fontsource-variable/heebo/files");

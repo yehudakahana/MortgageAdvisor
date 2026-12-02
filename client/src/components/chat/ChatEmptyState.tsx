@@ -11,7 +11,7 @@ interface Props {
 
 // First screen of a conversation: Kaya's greeting, a plain question, and a few
 // starter prompts (the "suggested actions" pattern from vercel/chatbot and
-// assistant-ui). One tap sends — no blank-page paralysis.
+// assistant-ui). One tap sends - no blank-page paralysis.
 export default function ChatEmptyState({ greeting, title, suggestions, onPick, disabled }: Props) {
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-10 max-md:px-4">

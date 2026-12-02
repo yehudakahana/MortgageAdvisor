@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-// Full login flow against the real local backend — auth here is local
+// Full login flow against the real local backend - auth here is local
 // username/password + JWT (no external provider exists to mock). Credentials
 // match ALLOWED_USERS in backend/src/test/testEnv.ts; the client list is
 // seeded by backend/src/test/e2eServer.ts into the in-memory test database.

@@ -8,7 +8,7 @@ export function notFoundHandler(_req: Request, res: Response): void {
 }
 
 // Last-resort error handler. Without it, Express' default handler answers in
-// HTML and includes the stack trace whenever NODE_ENV isn't "production" —
+// HTML and includes the stack trace whenever NODE_ENV isn't "production" -
 // which leaks file paths and library versions. body-parser errors carry a
 // status (400 malformed JSON, 413 too large) and get a matching Hebrew message.
 export function errorHandler(

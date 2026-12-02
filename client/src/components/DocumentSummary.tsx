@@ -9,7 +9,7 @@ import LLMSourceNote from "./LLMSourceNote";
 // The stored blob is English-keyed and mixes scalars, nested objects and row
 // arrays, so we label it in Hebrew and give each shape its own presentation:
 // headline amounts as tiles, plain fields as a list, repeating rows as a table.
-// The full OCR text stays collapsed — it's a fallback, not the summary.
+// The full OCR text stays collapsed - it's a fallback, not the summary.
 export default function DocumentSummary({ doc }: { doc: Document }) {
   const [showRaw, setShowRaw] = useState(false);
   const ed = doc.extractedData;
@@ -46,7 +46,7 @@ export default function DocumentSummary({ doc }: { doc: Document }) {
 
       {objects.map(([key, value]) => {
         // A highlight key nested inside a group (e.g. salarySubjectToNational-
-        // Insurance) belongs in that group's list, not the top tiles — merge it
+        // Insurance) belongs in that group's list, not the top tiles - merge it
         // back in rather than letting it fall out of the render.
         const nested = groupFields(value);
         const entries = [...nested.highlights, ...nested.scalars];

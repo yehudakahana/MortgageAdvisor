@@ -125,6 +125,8 @@ describe("guest cost caps", () => {
     const res = await request(app).get(`/api/validation/${randomUUID()}`).set(auth(guestId, true));
     expect(res.status).toBe(429);
     expect(res.body.error).toBe(GUEST_MESSAGES.validationCapReached);
+    // Machine-readable marker so the client can tell this from a rate limit.
+    expect(res.body.code).toBe("guest_quota_exhausted");
   });
 
   it("does not charge a validation unit when there are no rules to check", async () => {

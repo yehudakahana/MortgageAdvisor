@@ -12,6 +12,7 @@ import { isDocumentType } from "../validation/validators";
 import { decodeOriginalName, formatExtractionError, setExtraction } from "./documentHelpers";
 import { refundGuestQuota } from "../services/guestQuotaService";
 import { CLIENT_MESSAGES, DOCUMENT_MESSAGES, UPLOAD_MESSAGES } from "../constants/messages";
+import { recordUsage } from "../services/usageService";
 
 // guestUploadQuota charged this upload before the handler ran. A failed
 // upload stored nothing, so give the unit back (best-effort, never masks the
@@ -103,6 +104,7 @@ export async function uploadDocument(req: Request, res: Response) {
     return res.status(404).json({ error: CLIENT_MESSAGES.notFound });
   }
   res.status(201).json(updated);
+  void recordUsage(req.user?.id ?? "", "upload");
 
   // Non-blocking background extraction — never delays the upload response.
   // Reuses the in-memory buffer, so no disk read is involved.
@@ -111,10 +113,12 @@ export async function uploadDocument(req: Request, res: Response) {
       const data = await extractFromBuffer(file.buffer, resolved.mime);
       await setExtraction(clientId, uuid, data);
       console.log(`[extraction] completed for doc ${uuid}`);
+      void recordUsage(req.user?.id ?? "", "extraction_done");
     } catch (err) {
       const reason = formatExtractionError(err);
       console.error(`[extraction] failed for doc ${uuid}:`, reason);
       await setExtraction(clientId, uuid, { error: reason });
+      void recordUsage(req.user?.id ?? "", "extraction_failed");
     }
   })();
 }

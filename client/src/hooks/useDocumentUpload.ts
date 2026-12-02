@@ -1,38 +1,16 @@
 import { useState, useRef } from "react";
-import { getClient, reExtractDocument, uploadDocument, getValidation } from "../api";
+import { reExtractDocument, uploadDocument, getValidation } from "../api";
 import type { ValidationReport } from "../api";
 import type { Client } from "../types/client";
 import { useClients } from "../context/ClientsContext";
-import { isDocDeleted, stripDeletedDocs } from "@/lib/deletedDocs";
-import { DOCUMENTS_TEXT } from "@/lib/strings";
+import { useExtractionPoll } from "./useExtractionPoll";
+import { formatUploadError, type FlowReport, type FlowStage, type UploadResult } from "@/lib/uploadFlow";
 
-// Outcome of a single file within an upload batch, shown in the final dialog.
-export interface UploadResult {
-  filename: string;
-  ok: boolean;
-  reason?: string;
-}
+export type { FlowReport, FlowStage, UploadResult } from "@/lib/uploadFlow";
 
-// Live stage of the automatic post-upload flow, surfaced inline as a progress
-// indicator: upload -> background extraction -> validation against rules.
-export type FlowStage = "idle" | "uploading" | "extracting" | "validating" | "done";
-
-// Everything the end-of-flow dialog shows: per-file upload outcomes plus the
-// validation report (null when the validation call itself failed).
-export interface FlowReport {
-  uploads: UploadResult[];
-  validation: ValidationReport | null;
-  validationError: boolean;
-}
-
-function formatUploadError(err: unknown): string {
-  if (err instanceof TypeError) return DOCUMENTS_TEXT.networkError;
-  if (err instanceof Error && err.message) return err.message;
-  return DOCUMENTS_TEXT.uploadFailed;
-}
-
-// Document upload, extraction polling, and (if the advisor has validation
-// rules) an automatic document check — all driven from one file selection.
+// Document upload (file picker or drag-and-drop), extraction polling, and the
+// document check against the advisor's rules — automatic after an upload, or
+// on demand from the client's toolbar.
 export function useDocumentUpload(selectedId: string | null) {
   const { clients, setClients } = useClients();
   const [uploadType, setUploadType] = useState<string>("paystub");
@@ -40,39 +18,10 @@ export function useDocumentUpload(selectedId: string | null) {
   const [flowStage, setFlowStage] = useState<FlowStage>("idle");
   const [flowReport, setFlowReport] = useState<FlowReport | null>(null);
   const [reExtractingId, setReExtractingId] = useState<string | null>(null);
-  const [timedOutDocIds, setTimedOutDocIds] = useState<string[]>([]);
+  const { pollExtraction, timedOutDocIds, clearDocTimeout } = useExtractionPoll();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
-
-  async function refreshClient(clientId: string): Promise<Client | null> {
-    try {
-      const client = stripDeletedDocs<Client>(await getClient(clientId));
-      setClients((prev) => prev.map((c) => (c.id === client.id ? client : c)));
-      return client;
-    } catch {
-      return null;
-    }
-  }
-
-  // Polls the client until the given document's extraction resolves (success or
-  // error), then stops. ~90s window comfortably exceeds the worst-case backend
-  // time (Gemini 503 retries + Claude fallback).
-  async function pollExtraction(clientId: string, docId: string, attempts = 30) {
-    let doc: Client["documents"][number] | undefined;
-    for (let i = 0; i < attempts; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      if (isDocDeleted(docId)) return;
-      const client = await refreshClient(clientId);
-      doc = client?.documents.find((d) => d.id === docId);
-      if (doc?.extractedData) {
-        setTimedOutDocIds((prev) => prev.filter((id) => id !== docId));
-        return;
-      }
-    }
-    if (!doc) return;
-    setTimedOutDocIds((prev) => (prev.includes(docId) ? prev : [...prev, docId]));
-  }
 
   // Stale-selection guard: the user switched clients mid-flow, so drop the flow
   // silently rather than popping a dialog under the wrong client.
@@ -82,17 +31,27 @@ export function useDocumentUpload(selectedId: string | null) {
     return true;
   }
 
-  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (files.length === 0 || !selectedId) return;
+  async function validate(clientId: string, uploads: UploadResult[]) {
+    setFlowStage("validating");
+    let validation: ValidationReport | null = null;
+    let validationError = false;
+    try {
+      validation = await getValidation(clientId);
+    } catch {
+      validationError = true;
+    }
+    if (abandoned(clientId)) return;
+    setFlowReport({ uploads, validation, validationError });
+    setFlowStage("done");
+  }
+
+  async function handleFiles(files: File[]) {
+    if (files.length === 0 || !selectedId || uploadProgress) return;
     const clientId = selectedId;
     setFlowReport(null);
     setFlowStage("uploading");
 
-    let knownIds = new Set(
-      clients.find((c) => c.id === clientId)?.documents.map((d) => d.id) ?? []
-    );
+    let knownIds = new Set(clients.find((c) => c.id === clientId)?.documents.map((d) => d.id) ?? []);
     const uploads: UploadResult[] = [];
     const newDocIds: string[] = [];
 
@@ -122,23 +81,23 @@ export function useDocumentUpload(selectedId: string | null) {
       setFlowStage("done");
       return;
     }
-
     setFlowStage("extracting");
     await Promise.all(newDocIds.map((id) => pollExtraction(clientId, id)));
     if (abandoned(clientId)) return;
+    await validate(clientId, uploads);
+  }
 
-    setFlowStage("validating");
-    let validation: ValidationReport | null = null;
-    let validationError = false;
-    try {
-      validation = await getValidation(clientId);
-    } catch {
-      validationError = true;
-    }
-    if (abandoned(clientId)) return;
+  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    void handleFiles(files);
+  }
 
-    setFlowReport({ uploads, validation, validationError });
-    setFlowStage("done");
+  // On-demand document check for the selected client (toolbar button).
+  async function runValidation() {
+    if (!selectedId || flowStage !== "idle") return;
+    setFlowReport(null);
+    await validate(selectedId, []);
   }
 
   function closeReport() {
@@ -149,7 +108,7 @@ export function useDocumentUpload(selectedId: string | null) {
   async function handleReExtract(docId: string) {
     if (!selectedId) return;
     setReExtractingId(docId);
-    setTimedOutDocIds((prev) => prev.filter((id) => id !== docId));
+    clearDocTimeout(docId);
     try {
       const updated: Client = await reExtractDocument(selectedId, docId);
       setClients((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
@@ -160,22 +119,17 @@ export function useDocumentUpload(selectedId: string | null) {
     }
   }
 
-  function clearDocTimeout(docId: string) {
-    setTimedOutDocIds((prev) => prev.filter((id) => id !== docId));
-  }
-
-  function resetUploadState() {
-    setFlowReport(null);
-    setFlowStage("idle");
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }
-
   return {
     uploadType, setUploadType,
     isUploading: uploadProgress !== null, uploadProgress,
-    flowStage, flowReport, closeReport,
-    handleFileSelect, fileInputRef,
+    flowStage, flowReport, closeReport, runValidation,
+    handleFileSelect, handleFiles, fileInputRef,
     handleReExtract, reExtractingId, timedOutDocIds,
-    clearDocTimeout, resetUploadState,
+    clearDocTimeout,
+    resetUploadState: () => {
+      setFlowReport(null);
+      setFlowStage("idle");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    },
   };
 }

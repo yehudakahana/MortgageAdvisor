@@ -59,6 +59,23 @@ export const guestReExtractCap = consumeQuota(
   GUEST_MESSAGES.reExtractCapReached
 );
 
+// Document validation runs Claude over the whole client file — capped like
+// re-extraction. The route refunds the unit when no rules exist (no LLM call).
+export const guestValidationCap = consumeQuota(
+  "validation",
+  GUEST_LIMITS.validationsPerWindow,
+  GUEST_MESSAGES.validationCapReached
+);
+
+// Lifetime upload counter, spent per accepted file. The document count check
+// in guestUploadCap alone can be reset by deleting files; this one cannot.
+// The upload handler refunds the unit when the upload itself fails.
+export const guestUploadQuota = consumeQuota(
+  "upload",
+  GUEST_LIMITS.uploads,
+  GUEST_MESSAGES.uploadCapReached
+);
+
 // Input cap: keep guest prompts (and therefore input tokens) small. Runs
 // before the chat quota so a rejected prompt doesn't spend a message.
 export function guestPromptCap(req: Request, res: Response, next: NextFunction): void {

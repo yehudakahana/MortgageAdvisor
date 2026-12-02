@@ -1,31 +1,39 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { subscribe, dismissToast, type Toast } from "@/lib/toast";
 import { COMMON_TEXT } from "@/lib/strings";
 
-// Renders the active toasts from the store. Mount once, near the app root.
+// Renders the active toasts (sonner-style: one neutral card, a status dot, and
+// a polite live region so screen readers hear them without being interrupted;
+// errors use role="alert"). Mount once, near the app root.
 export default function Toaster() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   useEffect(() => subscribe(setToasts), []);
 
-  if (toasts.length === 0) return null;
-
   return (
-    <div className="fixed bottom-4 start-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 w-[calc(100%-2rem)] max-w-sm">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] mx-auto flex w-[calc(100%-2rem)] max-w-sm flex-col items-center gap-2 max-md:bottom-[max(env(safe-area-inset-bottom),1rem)]"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
-          role="alert"
-          className={cn(
-            "flex items-center gap-2 w-full rounded-lg border px-3.5 py-2.5 shadow-lg text-sm bg-card",
-            t.variant === "error" ? "border-destructive/30 text-destructive" : "border-emerald-200 text-emerald-700"
-          )}
+          role={t.variant === "error" ? "alert" : "status"}
+          className="pointer-events-auto flex w-full items-center gap-3 rounded-xl border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg"
         >
-          {t.variant === "error" ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+          <span
+            aria-hidden="true"
+            className={cn("h-2 w-2 shrink-0 rounded-full", t.variant === "error" ? "bg-destructive" : "bg-success")}
+          />
           <span className="flex-1">{t.message}</span>
-          <button type="button" aria-label={COMMON_TEXT.close} onClick={() => dismissToast(t.id)} className="text-muted-foreground/50 hover:text-foreground transition-colors shrink-0">
-            <X className="w-3.5 h-3.5" />
+          <button
+            type="button"
+            aria-label={COMMON_TEXT.close}
+            onClick={() => dismissToast(t.id)}
+            className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
         </div>
       ))}

@@ -58,6 +58,18 @@ Let's build something amazing! Whenever you are ready to write code,  Before sta
 
 6. **Language Separation:** All user-facing text, messages, and UI labels must be written in Hebrew. All code naming (variables, functions, classes, file names, API routes, comments in code) must be in English only.
 
+## UI Design Rules (modern-minimal)
+
+The client follows one design system. Keep new UI inside it:
+
+- **Colors come from tokens only** (`client/src/index.css`): `background`, `card`, `foreground`, `muted(-foreground)`, `border`, `primary` (near-black ink, primary actions), `brand` / `brand-soft` (Kaya's teal — selection, focus, key figures only), `success`, `warning`, `destructive`. Never hardcode `indigo-*`/`emerald-*` etc. — that breaks dark mode.
+- **No gradients, glows, colored shadows, emoji icons, uppercase tracked labels.** Hierarchy comes from size and color, weights 400/500 (600 rarely).
+- **Icons:** lucide, 16–18px, `strokeWidth={1.5}`, colored by their text role.
+- **Motion explains state only** (hover color, press scale, menu fades). No looping/pulsing decoration, no `transition-all`; reduced-motion is respected globally.
+- **Spacing on the 4px grid**; radii nest (controls 8–10, cards 12–16, dialogs 16+).
+- **Category color = a small dot**, not a filled badge. Success is quiet; only problems draw the eye.
+- Dialogs/menus use the Radix primitives in `components/ui/` (focus trap, Esc, return focus). Hebrew text still lives only in `lib/strings.ts`.
+
 ## Commands
 See [`.claude/commands/`](./commands/) for all slash commands.
 

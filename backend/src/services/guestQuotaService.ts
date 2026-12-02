@@ -1,7 +1,7 @@
 import { GuestUserModel } from "../models/GuestUser";
 import { GUEST_LIMITS } from "../constants/guest";
 
-export type GuestQuotaName = "chat" | "reExtract";
+export type GuestQuotaName = "chat" | "reExtract" | "upload" | "validation";
 
 // Outcome of spending one unit: either it was granted (with what is left), or
 // the quota is exhausted and `resetInMinutes` says when the next window opens,

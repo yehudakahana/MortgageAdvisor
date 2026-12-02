@@ -4,14 +4,12 @@ import { useClients } from "../context/ClientsContext";
 import { useGuestMode } from "../context/GuestModeContext";
 import { CHAT_TEXT } from "@/lib/strings";
 import { toast } from "@/lib/toast";
+import { chatErrorText } from "@/lib/chatErrors";
+import { onChatFocusRequest, onNewConversationRequest } from "@/lib/chatEvents";
+import * as chatStorage from "@/lib/chatStorage";
 
-// Shown only when fetching the server greeting fails. Intentionally name-free:
-// the assistant's name and greeting text live in one place — the backend
-// /api/chat/reset endpoint.
-const FALLBACK_GREETING: ChatMessage = {
-  role: "assistant",
-  content: CHAT_TEXT.fallbackGreeting,
-};
+// Shown only when the server greeting (/api/chat/reset) fails to load.
+const FALLBACK_GREETING: ChatMessage = { role: "assistant", content: CHAT_TEXT.fallbackGreeting };
 
 export function useChat() {
   const { clients, isLoading: clientsLoading } = useClients();
@@ -19,28 +17,36 @@ export function useChat() {
   const [scopeId, setScopeId] = useState(""); // "" = all clients (global chat)
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
-  // Starts true so sends stay blocked until the initial scope is resolved and
-  // its greeting arrives (startFresh clears it).
+  // True until the initial scope's greeting arrives, so sends stay blocked.
   const [loading, setLoading] = useState(true);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  // Committed history sent to the LLM: only successful user→assistant pairs.
-  // Kept separate from `messages` so the greeting and failed turns (optimistic
-  // user message + error bubble) never leak into the model's context.
+  // Committed history sent to the LLM: only successful user→assistant pairs
+  // (never the greeting or failed turns).
   const historyRef = useRef<ChatMessage[]>([]);
-  // Guards against out-of-order /reset responses when the scope changes while
-  // a previous reset is still in flight.
+  // Drops out-of-order responses after the scope changed mid-flight.
   const resetSeqRef = useRef(0);
   const initializedRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const scopeRef = useRef(scopeId);
+  scopeRef.current = scopeId;
 
+  // Persist the visible transcript per scope (sessionStorage — see chatStorage).
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (messages.length > 1) chatStorage.saveChat(scopeId, { messages, history: historyRef.current });
+  }, [messages, scopeId]);
 
-  // Start a fresh conversation for the given scope. The greeting is fetched
-  // from the backend (single source of truth); `loading` blocks sends until it
-  // arrives, and the generic fallback covers server failures.
-  async function startFresh(id: string) {
+  // Open a scope: restore its saved conversation from this tab, or fetch a
+  // fresh greeting. `force` (New conversation) always starts over.
+  async function startFresh(id: string, force = false) {
+    abortRef.current?.abort();
     const seq = ++resetSeqRef.current;
+    const saved = force ? null : chatStorage.loadChat(id);
+    if (force) chatStorage.clearChat(id);
+    if (saved) {
+      historyRef.current = saved.history;
+      setMessages(saved.messages);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     historyRef.current = [];
     setMessages([]);
@@ -56,81 +62,87 @@ export function useChat() {
     }
   }
 
+  function changeScope(id: string) {
+    setScopeId(id);
+    void startFresh(id);
+  }
+
   // Initial scope: once the clients list finishes loading, default to the
-  // first client; fall back to global chat when the list is empty (or failed
-  // to load).
+  // first client; fall back to global chat when the list is empty.
   useEffect(() => {
     if (initializedRef.current || clientsLoading) return;
     initializedRef.current = true;
-    const firstId = clients[0]?.id ?? "";
-    setScopeId(firstId);
-    startFresh(firstId);
+    changeScope(clients[0]?.id ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientsLoading, clients]);
 
-  // If the scoped client disappears from the list (e.g. deleted in the panel),
-  // fall back to global chat so sends don't target a nonexistent client.
+  // Scoped client deleted in the panel → fall back to global chat.
   useEffect(() => {
     if (!initializedRef.current || clientsLoading) return;
     if (scopeId && !clients.some((c) => c.id === scopeId)) {
-      setScopeId("");
-      startFresh("");
+      chatStorage.clearChat(scopeId);
+      changeScope("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clients, clientsLoading, scopeId]);
 
-  // Switching scope starts a fresh conversation so contexts don't mix.
-  function changeScope(id: string) {
-    setScopeId(id);
-    startFresh(id);
-  }
+  // External requests (client panel "chat about client", command palette).
+  useEffect(() => {
+    const offFocus = onChatFocusRequest((id) => {
+      if (id !== scopeRef.current) changeScope(id);
+    });
+    const offReset = onNewConversationRequest(() => void startFresh(scopeRef.current, true));
+    return () => { offFocus(); offReset(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Clear Chat / New Topic: drop the local history and start fresh.
-  async function clearChat() {
-    if (loading) return;
-    await startFresh(scopeId);
-  }
+  const clearChat = () => (loading && !abortRef.current ? undefined : startFresh(scopeId, true));
 
-  async function send() {
-    const text = input.trim();
+  const stop = () => abortRef.current?.abort();
+
+  // `override` sends a suggestion or retries a failed turn without touching
+  // whatever the user is typing.
+  async function send(override?: string) {
+    const text = (override ?? input).trim();
     if (!text || loading) return;
-    setInput("");
+    if (override === undefined) setInput("");
     const userMessage: ChatMessage = { role: "user", content: text };
     setMessages((prev) => [...prev, userMessage]);
     setLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = resetSeqRef.current;
     try {
-      const reply = await sendChatMessage(text, historyRef.current, scopeId || undefined);
-      // Guest quota: the backend reports the remaining hourly messages on
-      // every reply — feed the header badge.
-      if (typeof reply.remainingMessages === "number") {
-        setRemainingMessages(reply.remainingMessages);
-      }
+      const reply = await sendChatMessage(text, historyRef.current, scopeId || undefined, controller.signal);
+      if (seq !== resetSeqRef.current) return; // scope changed mid-flight
+      if (typeof reply.remainingMessages === "number") setRemainingMessages(reply.remainingMessages);
       // Commit the exchange only after a successful round trip.
       historyRef.current = [...historyRef.current, userMessage, reply];
       setMessages((prev) => [...prev, reply]);
     } catch (err) {
-      // fetch rejects with TypeError on network failure; the API client throws
-      // an Error carrying the server's Hebrew message + HTTP status otherwise.
-      const status = (err as { status?: number }).status;
-      let content =
-        err instanceof TypeError ? CHAT_TEXT.networkError : CHAT_TEXT.replyError;
-      // Guest caps (quota 429 / prompt length 400): show the server's own
-      // Hebrew explanation instead of a generic failure.
-      if ((status === 429 || status === 400) && err instanceof Error && err.message) {
-        content = err.message;
-        if (status === 429) {
-          setRemainingMessages(0);
-          toast(content);
-        }
+      if (seq !== resetSeqRef.current) return;
+      const { content, quotaHit } = chatErrorText(err);
+      if (quotaHit) {
+        setRemainingMessages(0);
+        toast(content);
       }
-      setMessages((prev) => [...prev, { role: "assistant", content }]);
+      setMessages((prev) => [...prev, { role: "assistant", content, failed: true }]);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) abortRef.current = null;
+      if (seq === resetSeqRef.current) setLoading(false);
     }
+  }
+
+  // Retry the user turn that preceded a failed reply: drop both, resend.
+  function retry(failedIndex: number) {
+    const question = messages[failedIndex - 1];
+    if (!question || question.role !== "user" || loading) return;
+    setMessages((prev) => prev.slice(0, failedIndex - 1));
+    void send(question.content);
   }
 
   return {
     clients, scopeId, changeScope,
-    messages, input, setInput, loading, send, clearChat, bottomRef,
+    messages, input, setInput, loading, send, stop, retry, clearChat,
   };
 }

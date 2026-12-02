@@ -1,4 +1,8 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
+import { tokenExpiryMs } from "@/lib/jwt";
+import { clearAllChats } from "@/lib/chatStorage";
+import { toast } from "@/lib/toast";
+import { LOGIN_TEXT } from "@/lib/strings";
 
 type AuthState = {
   username: string | null;
@@ -27,20 +31,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsGuest(guest);
   }
 
-  function logout() {
+  // Stable identity: it's a listener target and a memo dependency elsewhere.
+  // Also wipes this tab's saved conversations (client financial details).
+  const logout = useCallback(() => {
     localStorage.removeItem("user_token");
     localStorage.removeItem("username");
     localStorage.removeItem("is_guest");
+    clearAllChats();
     setUsername(null);
     setIsGuest(false);
-  }
+  }, []);
+
+  // Sign out exactly when the token expires instead of letting the next click
+  // fail with a 401 mid-task. setTimeout caps at ~24.8 days; tokens live ≤24h.
+  useEffect(() => {
+    if (!username) return;
+    const expiresAt = tokenExpiryMs(localStorage.getItem("user_token"));
+    if (!expiresAt) return;
+    const timer = window.setTimeout(() => {
+      logout();
+      toast(LOGIN_TEXT.sessionExpired);
+    }, Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [username, logout]);
 
   // The fetch layer dispatches "auth:logout" on a 401 so an expired token
   // anywhere in the app resets the UI back to the login screen.
   useEffect(() => {
     window.addEventListener("auth:logout", logout);
     return () => window.removeEventListener("auth:logout", logout);
-  }, []);
+  }, [logout]);
 
   return (
     <AuthContext.Provider value={{ username, isGuest, login, logout }}>

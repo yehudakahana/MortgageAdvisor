@@ -33,12 +33,12 @@ export default function HelpContent() {
                 <button
                   type="button"
                   onClick={() => setActive(guide)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2 text-start transition-colors hover:border-indigo-300 hover:bg-indigo-50/50"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2 text-start transition-colors hover:bg-accent"
                 >
                   {guide.images.length > 0 ? (
-                    <PlayCircle className="h-5 w-5 shrink-0 text-indigo-700" />
+                    <PlayCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
                   ) : (
-                    <BookOpen className="h-5 w-5 shrink-0 text-indigo-700" />
+                    <BookOpen className="h-5 w-5 shrink-0 text-muted-foreground" />
                   )}
                   <span className="flex-1 text-sm font-medium">{guide.title}</span>
                   {guide.images.length > 0 && (

@@ -28,6 +28,8 @@ const GuestUserSchema = new Schema<GuestUser>(
     usage: {
       chat: { type: QuotaSchema, default: () => ({}) },
       reExtract: { type: QuotaSchema, default: () => ({}) },
+      upload: { type: QuotaSchema, default: () => ({}) },
+      validation: { type: QuotaSchema, default: () => ({}) },
     },
   },
   { versionKey: false }

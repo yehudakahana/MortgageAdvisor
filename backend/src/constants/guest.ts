@@ -16,7 +16,11 @@ export const GUEST_LIMITS = {
   fileSizeBytes: 5 * 1024 * 1024,
   chatPerWindow: 20,
   reExtractsPerWindow: 3, // re-extraction is an LLM call too, so it needs a cap
-  // Rolling window shared by both quotas above. It matches `ttlMs`, so in
+  // Document validation is a Claude call over the whole client file. Without a
+  // cap a guest could add one validation rule and replay GET /api/validation
+  // indefinitely.
+  validationsPerWindow: 5,
+  // Rolling window shared by every quota above. It matches `ttlMs`, so in
   // practice these are per-account lifetime caps: the window can only roll
   // over after the account itself has expired.
   quotaWindowMs: 24 * 60 * 60 * 1000,

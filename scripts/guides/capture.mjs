@@ -2,6 +2,7 @@
 /**
  * Regenerates every image in the help area from the REAL current UI:
  *   client/public/guides/tour/*.png      — the main-screen tour (spotlighted)
+ *   client/public/guides/tour/m/*.png    — the same tour on a phone
  *   client/public/guides/overview/1.png  — the one-page product overview
  *
  *   npm run guides
@@ -14,8 +15,10 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import fs from "node:fs";
 import { chromium } from "@playwright/test";
 import { TOUR } from "./tour.mjs";
+import { MOBILE_TOUR } from "./tourMobile.mjs";
 import { renderOverview } from "./overview.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -72,6 +75,25 @@ try {
   }
   await renderOverview(browser, page, BASE, ROOT, path.join(OUT, "overview", "1.png"));
   console.log("[guides] overview/1.png");
+
+  // Phone version of the tour (served to small screens via <picture>).
+  fs.mkdirSync(path.join(OUT, "tour", "m"), { recursive: true });
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "light",
+    locale: "he-IL",
+  });
+  const phonePage = await phone.newPage();
+  for (const step of MOBILE_TOUR) {
+    await step.capture(phonePage, BASE);
+    await phonePage.screenshot({ path: path.join(OUT, "tour", `${step.file}.png`) });
+    console.log(`[guides] tour/${step.file}.png`);
+    if (step.after) await step.after(phonePage);
+  }
+  await phone.close();
   await browser.close();
 } finally {
   for (const server of servers) {

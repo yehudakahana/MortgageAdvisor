@@ -31,10 +31,13 @@ export default function TourView({ guide, onDone }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [total]);
 
-  // Preload the next screenshot so flipping feels instant.
+  // Preload the next screenshot (the variant this screen will show) so
+  // flipping feels instant.
   useEffect(() => {
     const next = guide.steps[index + 1];
-    if (next) new Image().src = next.image;
+    if (!next) return;
+    const small = window.matchMedia?.("(max-width: 767px)").matches ?? false;
+    new Image().src = small && next.mobileImage ? next.mobileImage : next.image;
   }, [index, guide.steps]);
 
   return (
@@ -49,15 +52,15 @@ export default function TourView({ guide, onDone }: Props) {
           if (Math.abs(dx) > 50) go(dx > 0 ? index + 1 : index - 1); // RTL: swipe right = next
         }}
       >
-        {/* On phones the desktop screenshot is small: tapping opens it full-size to pinch-zoom. */}
-        <a href={step.image} target="_blank" rel="noopener noreferrer" className="contents md:pointer-events-none" tabIndex={-1}>
+        {/* Phones get the phone capture of the same step (same breakpoint as the app layout). */}
+        <picture key={step.image} className="contents">
+          {step.mobileImage && <source media="(max-width: 767px)" srcSet={step.mobileImage} />}
           <img
-            key={step.image}
             src={step.image}
             alt={HELP_TEXT.imageAlt(guide.title, index + 1)}
-            className="max-h-full w-auto max-w-full rounded-lg border bg-card object-contain shadow-sm"
+            className="max-h-[52dvh] w-auto max-w-full rounded-lg border bg-card object-contain shadow-sm md:max-h-full"
           />
-        </a>
+        </picture>
       </div>
 
       <aside className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-t p-5 md:w-80 md:flex-none md:border-s md:border-t-0 md:p-6">

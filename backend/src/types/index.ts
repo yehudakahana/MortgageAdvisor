@@ -71,6 +71,11 @@ export interface GuestUser {
   usage: {
     chat: GuestQuota;
     reExtract: GuestQuota;
+    // Lifetime upload counter. Counting the current documents is not enough:
+    // a guest could delete and re-upload forever, and each upload triggers a
+    // paid extraction.
+    upload: GuestQuota;
+    validation: GuestQuota;
   };
 }
 

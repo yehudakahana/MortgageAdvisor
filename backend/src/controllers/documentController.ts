@@ -6,7 +6,7 @@ import {
   getObjectBuffer,
   getViewUrl,
 } from "../services/storageService";
-import { formatExtractionError, setExtraction } from "./uploadController";
+import { formatExtractionError, setExtraction } from "./documentHelpers";
 import { CLIENT_MESSAGES, DOCUMENT_MESSAGES } from "../constants/messages";
 
 // Delete a single document: remove the R2 object (best-effort, same pattern as

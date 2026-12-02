@@ -3,6 +3,7 @@ import { ClientModel } from "../models/Client";
 import { routeToLLM } from "../services/llm/router";
 import { buildClientData, loadAdvisorRules } from "../services/chatContext";
 import { guestChatCap, guestPromptCap } from "../middleware/guestLimits";
+import { llmRateLimit } from "../middleware/userRateLimit";
 import { refundGuestQuota } from "../services/guestQuotaService";
 import { GUEST_LIMITS } from "../constants/guest";
 import { ChatMessage, Client } from "../types";
@@ -16,19 +17,44 @@ const router = Router();
 // the full history is never persisted server-side, so nothing is lost.
 const CHAT_HISTORY_LIMIT = 15;
 
+// Hard ceilings for every user (guests have a tighter prompt cap on top).
+// The history arrives from the browser, so it is untrusted input like the
+// message itself: without a bound, one request could stuff ~100KB of
+// arbitrary "assistant" turns into the paid prompt.
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_HISTORY_ITEM_CHARS = 8000;
+
 function isChatMessage(value: unknown): value is ChatMessage {
   if (typeof value !== "object" || value === null) return false;
   const m = value as Record<string, unknown>;
   return (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
 }
 
-// guestPromptCap (250 chars) runs first so an over-long prompt is rejected
-// without spending one of the guest's 10 hourly messages. Both are no-ops for
-// regular users.
-router.post("/", guestPromptCap, guestChatCap, async (req: Request, res: Response) => {
+// Window the history and make it a valid conversation for both providers:
+// keep the latest N turns, trim oversized items, and drop leading assistant
+// turns (Claude requires the first message to come from the user — a window
+// that starts mid-pair would otherwise fail the whole request).
+// Exported for unit tests.
+export function prepareHistory(raw: unknown): ChatMessage[] {
+  const valid = Array.isArray(raw) ? raw.filter(isChatMessage) : [];
+  const windowed = valid
+    .slice(-CHAT_HISTORY_LIMIT)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_HISTORY_ITEM_CHARS) }));
+  const firstUser = windowed.findIndex((m) => m.role === "user");
+  return firstUser === -1 ? [] : windowed.slice(firstUser);
+}
+
+// llmRateLimit is the per-user burst guard for everyone. guestPromptCap
+// (250 chars) runs before guestChatCap so an over-long prompt is rejected
+// without spending one of the guest's demo messages; both guest checks are
+// no-ops for regular users.
+router.post("/", llmRateLimit, guestPromptCap, guestChatCap, async (req: Request, res: Response) => {
   const { clientId, message, chatHistory } = (req.body ?? {}) as Record<string, unknown>;
 
   if (!isNonEmptyString(message)) return res.status(400).json({ error: CHAT_MESSAGES.missingMessage });
+  if (message.length > MAX_MESSAGE_CHARS) {
+    return res.status(400).json({ error: CHAT_MESSAGES.messageTooLong });
+  }
   if (!isOptionalString(clientId)) return res.status(400).json({ error: CHAT_MESSAGES.invalidClientId });
 
   const userId = req.user?.id ?? "";
@@ -49,13 +75,8 @@ router.post("/", guestPromptCap, guestChatCap, async (req: Request, res: Respons
     return res.status(500).json({ error: CLIENT_MESSAGES.fetchFailed });
   }
 
-  const history: ChatMessage[] = Array.isArray(chatHistory)
-    ? chatHistory.filter(isChatMessage)
-    : [];
-
   // Rolling window: dispatch only the latest CHAT_HISTORY_LIMIT messages.
-  // slice(-N) is safe for short/empty histories (returns the whole array).
-  const windowedHistory = history.slice(-CHAT_HISTORY_LIMIT);
+  const windowedHistory = prepareHistory(chatHistory);
 
   try {
     const { content, provider, model, usedFallback } = await routeToLLM("CHAT", {

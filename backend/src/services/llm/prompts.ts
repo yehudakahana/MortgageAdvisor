@@ -1,4 +1,5 @@
 import { ClientData, ValidationRuleInput } from "./types";
+import { neutralizeDelimiters } from "./promptSafety";
 
 // Shared prompts, used by every provider adapter (Claude, Gemini) so the
 // extraction and chat contracts stay identical regardless of the model a task
@@ -86,7 +87,7 @@ export const ADVISOR_RULES_PRIORITY_NOTE =
 // callers must omit the section entirely in that case.
 export function buildAdvisorRulesBlock(rules: string[] | undefined): string | null {
   const cleaned = (rules ?? [])
-    .map((rule) => rule.replace(/\s*[\r\n]+\s*/g, " ").trim())
+    .map((rule) => neutralizeDelimiters(rule.replace(/\s*[\r\n]+\s*/g, " ").trim()))
     .filter((rule) => rule.length > 0);
   if (cleaned.length === 0) return null;
   const numbered = cleaned.map((rule, i) => `${i + 1}. ${rule}`).join("\n");
@@ -107,7 +108,10 @@ export function serializeClientData(data: ClientData): string {
       ? JSON.stringify(data.structuredFields, null, 2)
       : "(אין נתונים מובנים זמינים)";
   const rawText = data.rawText ?? "(אין טקסט גולמי זמין)";
-  const body = `### נתונים מובנים (JSON)\n${structured}\n\n### טקסט גולמי\n${rawText}`;
+  // Neutralized so document text can't close the <untrusted-data> block early.
+  const body = neutralizeDelimiters(
+    `### נתונים מובנים (JSON)\n${structured}\n\n### טקסט גולמי\n${rawText}`
+  );
   return `${UNTRUSTED_OPEN}\n${body}\n${UNTRUSTED_CLOSE}`;
 }
 
@@ -131,7 +135,7 @@ export const VALIDATION_SYSTEM_PROMPT =
 // newlines are flattened defensively so raw user text can't restructure it.
 export function buildValidationUserMessage(rules: ValidationRuleInput[]): string {
   const list = rules
-    .map((r) => `[id=${r.id}] ${r.text.replace(/\s*[\r\n]+\s*/g, " ").trim()}`)
+    .map((r) => `[id=${r.id}] ${neutralizeDelimiters(r.text.replace(/\s*[\r\n]+\s*/g, " ").trim())}`)
     .join("\n");
   return (
     "Evaluate each validation rule below against the client documents provided above.\n\n" +

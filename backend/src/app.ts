@@ -9,6 +9,7 @@ import guestAuthRouter from "./routes/guestAuth";
 import settingsRouter from "./routes/settings";
 import validationRouter from "./routes/validation";
 import { authenticateToken } from "./middleware/authMiddleware";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandlers";
 
 // App assembly only — no DB connection and no listen() here, so tests can
 // import the app and drive it with supertest. Bootstrapping lives in index.ts.
@@ -53,7 +54,9 @@ app.use(
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   })
 );
-app.use(express.json());
+// Explicit body cap (Express' default, made visible): chat history is the
+// largest legitimate payload and is windowed server-side anyway.
+app.use(express.json({ limit: "100kb" }));
 
 // Public routes (no token required).
 app.use("/api/login", authRouter);
@@ -75,3 +78,7 @@ app.use("/api/upload", uploadRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/validation", validationRouter);
+
+// Must stay last: JSON 404 for unknown routes, then the JSON error handler.
+app.use(notFoundHandler);
+app.use(errorHandler);

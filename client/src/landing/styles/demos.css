@@ -1,0 +1,100 @@
+/* Landing page building blocks and the small looping demos inside the cards. */
+:where(.chip) { @apply flex items-center gap-2.5 rounded-xl border bg-card/90 px-3 py-2 text-sm shadow-xl shadow-foreground/10 backdrop-blur; }
+:where(.chip-icon) { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg; }
+:where(.chip-icon svg) { @apply h-[18px] w-[18px]; }
+:where(.icon-tile) { @apply flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand; }
+:where(.icon-tile svg) { @apply h-[22px] w-[22px]; }
+:where(.step-badge) { @apply relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border bg-card text-brand shadow-sm; }
+:where(.step-badge svg) { @apply h-6 w-6; }
+:where(.step-num) { @apply absolute -end-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground; }
+:where(.feature-card) {
+  @apply rounded-2xl border bg-card p-6 sm:p-7;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), border-color 0.4s ease;
+}
+@media (hover: hover) {
+  .feature-card:hover { transform: translateY(-4px); border-color: hsl(var(--brand) / 0.35); box-shadow: 0 24px 48px -24px hsl(var(--foreground) / 0.22); }
+}
+:where(.pill) { @apply me-3 flex shrink-0 items-center rounded-full border bg-card px-4 py-2.5 text-[15px] shadow-sm; }
+:where(.field) { @apply flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm; }
+:where(.rule) { @apply flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2; }
+:where(.rule-mark) { @apply h-[18px] w-[18px] shrink-0; }
+:where(.key) { @apply rounded-md border bg-card px-2 py-1 font-sans text-xs text-foreground; box-shadow: 0 2px 0 hsl(var(--border)); }
+:where(.palette-hl) { @apply absolute inset-x-1 top-1 h-9 rounded-lg bg-brand-soft; }
+:where(.expire-bar) { transform-origin: right; }
+:where(.faq-q) { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start font-medium; }
+.faq-q::-webkit-details-marker { display: none; }
+:where(.faq-chevron) { @apply h-5 w-5 shrink-0 text-muted-foreground; transition: transform 0.35s var(--ease-out); }
+.faq[open] .faq-chevron { transform: rotate(180deg); }
+.scan-line {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border-bottom: 2px solid hsl(var(--brand));
+  background: linear-gradient(to bottom, transparent calc(100% - 2.5rem), hsl(var(--brand) / 0.12));
+  transform: translateY(-100%);
+}
+:where(.chat-typing) { @apply absolute start-0 top-1 flex gap-1 rounded-2xl border bg-background px-3.5 py-3; opacity: 0; }
+:where(.chat-typing span) { @apply h-1.5 w-1.5 rounded-full bg-muted-foreground; }
+.orbit { position: absolute; z-index: -1; border-radius: 9999px; border: 1px dashed hsl(var(--primary-foreground) / 0.16); }
+.orbit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: hsl(var(--brand));
+}
+
+/* Marquee: the list is doubled, so sliding it by half its width loops seamlessly. */
+.marquee { overflow: hidden; mask-image: linear-gradient(to left, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; width: max-content; padding-block: 0.25rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee 46s linear infinite; }
+  .marquee[data-reverse] .marquee-track { animation-direction: reverse; animation-duration: 52s; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .scan-line { animation: scan 4.8s ease-in-out infinite; }
+  .field { animation: field-hit 4.8s ease infinite both; animation-delay: calc(0.9s + var(--i) * 0.5s); }
+  .rule-mark { animation: mark-pop 6s var(--ease-out) infinite both; animation-delay: calc(0.4s + var(--i) * 0.7s); }
+  .rule-bad { animation: bad-tint 6s ease 1.8s infinite both; }
+  .chat-q { animation: chat-q 7s var(--ease-out) infinite; }
+  .chat-typing { animation: chat-typing 7s ease infinite; }
+  .chat-typing span { animation: dot 1s ease-in-out infinite; }
+  .chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+  .chat-a { animation: chat-a 7s var(--ease-out) infinite; }
+  .key { animation: key-press 3.6s ease infinite both; animation-delay: calc(var(--i) * 0.14s); }
+  .palette-hl { animation: palette 3.6s var(--ease-out) infinite; }
+  .expire-bar { animation: expire 9s linear infinite; }
+  .orbit { animation: spin 40s linear infinite; }
+  .orbit-2 { animation-duration: 56s; animation-direction: reverse; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { mask-image: none; }
+  .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+  .marquee-track > [aria-hidden="true"] { display: none; }
+}
+
+/* FAQ answers slide open where the browser can animate to height: auto. */
+@supports (interpolate-size: allow-keywords) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { height: 0; overflow: clip; transition: height 0.4s var(--ease-out), content-visibility 0.4s allow-discrete; }
+  .faq[open]::details-content { height: auto; }
+}
+
+@keyframes marquee { to { transform: translateX(50%); } }
+@keyframes scan { 0% { transform: translateY(-100%); opacity: 0; } 10% { opacity: 1; } 62% { transform: translateY(0); opacity: 1; } 72%, 100% { transform: translateY(0); opacity: 0; } }
+@keyframes field-hit { 0%, 6% { opacity: 0.35; } 12% { opacity: 1; border-color: hsl(var(--brand) / 0.5); background-color: hsl(var(--brand-soft)); } 40%, 80% { opacity: 1; } 94%, 100% { opacity: 0.35; } }
+@keyframes mark-pop { 0%, 6% { transform: scale(0); opacity: 0; } 12% { transform: scale(1.2); opacity: 1; } 16%, 84% { transform: scale(1); opacity: 1; } 92%, 100% { transform: scale(0); opacity: 0; } }
+@keyframes bad-tint { 0%, 6% { border-color: hsl(var(--border)); } 14%, 82% { border-color: hsl(var(--warning) / 0.45); background-color: hsl(var(--warning) / 0.07); } 92%, 100% { border-color: hsl(var(--border)); } }
+@keyframes chat-q { 0%, 4% { opacity: 0; transform: translateY(8px); } 10%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes chat-typing { 0%, 14% { opacity: 0; } 18%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes chat-a { 0%, 32% { opacity: 0; transform: translateY(8px); } 38%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes dot { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-3px); opacity: 1; } }
+@keyframes key-press { 0%, 8% { transform: none; box-shadow: 0 2px 0 hsl(var(--border)); } 12%, 20% { transform: translateY(2px); box-shadow: 0 0 0 hsl(var(--border)); } 26%, 100% { transform: none; box-shadow: 0 2px 0 hsl(var(--border)); } }
+@keyframes palette { 0%, 28% { transform: translateY(0); } 36%, 58% { transform: translateY(100%); } 66%, 86% { transform: translateY(200%); } 96%, 100% { transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes expire { from { transform: scaleX(1); } to { transform: scaleX(0); } }

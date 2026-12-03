@@ -26,6 +26,7 @@ const BACKEND_PORT = 3003;
 const CLIENT_PORT = 5175;
 const BASE = `http://localhost:${CLIENT_PORT}`;
 const OUT = path.join(ROOT, "client/public/guides");
+const LANDING = path.join(ROOT, "client/public/landing");
 
 function start(cmd, args, cwd, env) {
   // Own process group, so stopping it also stops npx's children (ts-node, vite).
@@ -73,6 +74,13 @@ try {
     console.log(`[guides] tour/${step.file}.png`);
     if (step.after) await step.after(page);
   }
+  // Clean product shot for the landing page hero: the tour ends on a client's
+  // chat with no spotlight or dialog left open.
+  fs.mkdirSync(LANDING, { recursive: true });
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(0, 799);
+  await page.screenshot({ path: path.join(LANDING, "app.jpg"), type: "jpeg", quality: 82 });
+  console.log("[guides] landing/app.jpg");
   await renderOverview(browser, page, BASE, ROOT, path.join(OUT, "overview", "1.png"));
   console.log("[guides] overview/1.png");
 
@@ -93,6 +101,9 @@ try {
     console.log(`[guides] tour/${step.file}.png`);
     if (step.after) await step.after(phonePage);
   }
+  await phonePage.evaluate(() => document.activeElement?.blur());
+  await phonePage.screenshot({ path: path.join(LANDING, "app-m.jpg"), type: "jpeg", quality: 82 });
+  console.log("[guides] landing/app-m.jpg");
   await phone.close();
   await browser.close();
 } finally {

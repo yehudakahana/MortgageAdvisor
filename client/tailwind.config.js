@@ -4,7 +4,7 @@ export default {
   // hover: styles only on devices that can hover - no "stuck" hover after a
   // tap on phones.
   future: { hoverOnlyWhenSupported: true },
-  content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+  content: ["./index.html", "./app/index.html", "./landing/**/*.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
     extend: {
       fontFamily: {

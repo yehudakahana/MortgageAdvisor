@@ -1,0 +1,37 @@
+<div class="hero-stage relative mx-auto mt-14 max-w-5xl max-sm:max-w-[20rem] sm:mt-20">
+  <div class="hero-tilt relative">
+    <div class="hero-rise rounded-[1.25rem] border bg-card/80 p-1.5 shadow-2xl shadow-foreground/10 backdrop-blur max-sm:rounded-[1.75rem] sm:p-2">
+      <div aria-hidden="true" dir="ltr" class="flex items-center gap-1.5 px-2.5 pb-2 pt-1 max-sm:hidden">
+        <span class="h-2.5 w-2.5 rounded-full bg-border"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-border"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-border"></span>
+      </div>
+      <picture>
+        <source media="(max-width: 640px)" srcset="/landing/app-m.jpg" width="780" height="1688" />
+        <img
+          src="/landing/app.jpg"
+          width="1920"
+          height="1200"
+          alt="המסך של קאיה: סיכום תיק של לקוחה עם השכר שלה והתלושים שחסרים"
+          fetchpriority="high"
+          class="block h-auto w-full rounded-xl border max-sm:aspect-[3/4] max-sm:rounded-[1.4rem] max-sm:object-cover max-sm:object-top"
+        />
+      </picture>
+    </div>
+
+    <div aria-hidden="true" class="chip absolute -start-4 top-[16%] sm:-start-14" style="--d: 1300ms">
+      <span class="chip-icon bg-success/10 text-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="text-start leading-tight"><span class="block text-[11px] text-muted-foreground">שכר נטו</span><span class="block font-medium tabular-nums">₪12,450</span></span>
+    </div>
+
+    <div aria-hidden="true" class="chip absolute -end-4 top-[48%] sm:-end-16" style="--d: 1500ms">
+      <span class="chip-icon bg-warning/10 text-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+      <span class="text-start leading-tight"><span class="block text-[11px] text-muted-foreground">חסרים תלושים</span><span class="block font-medium">אוגוסט, ספטמבר</span></span>
+    </div>
+
+    <div aria-hidden="true" class="chip absolute -start-2 bottom-[10%] max-sm:hidden sm:-start-10" style="--d: 1700ms">
+      <span class="chip-icon bg-brand-soft text-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg></span>
+      <span class="text-start leading-tight"><span class="block text-[11px] text-muted-foreground">יתרה בעו״ש</span><span class="block font-medium tabular-nums">₪8,920</span></span>
+    </div>
+  </div>
+</div>

@@ -51,7 +51,7 @@ export const clearSpotlight = (page) => page.evaluate(() => document.getElementB
 export async function login(page, base) {
   await page.route("**/api/chat", (route) => route.fulfill({ json: CHAT_REPLY }));
   await page.route("**/api/validation/**", (route) => route.fulfill({ json: VALIDATION_REPORT }));
-  await page.goto(base);
+  await page.goto(`${base}/app/`);
   await page.getByLabel("שם משתמש").fill("testuser");
   await page.getByLabel("סיסמה", { exact: true }).fill("testpass");
   await page.getByRole("button", { name: "התחברות" }).click();

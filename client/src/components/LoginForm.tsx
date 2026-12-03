@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { login as loginRequest, loginAsGuest } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import { useGuestAutoStart } from "../hooks/useGuestAutoStart";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -55,6 +56,8 @@ export default function LoginForm() {
       setGuestLoading(false);
     }
   }
+
+  useGuestAutoStart(handleGuestLogin);
 
   const clearError = () => error && setError("");
 

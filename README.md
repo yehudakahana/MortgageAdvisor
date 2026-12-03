@@ -8,7 +8,7 @@ Built by [Yehuda Kahana](https://github.com/yehudakahana) — React + TypeScript
 
 ## Live demo
 
-**[Open the demo](https://mortgage-advisor.yehuda-kahana.workers.dev)** → choose **"כניסה כאורח" (Continue as guest)**. No sign-up. UI and replies are in Hebrew.
+**[Open the demo](https://mortgage-advisor.yehuda-kahana.workers.dev)** → press **"לנסות עכשיו" (Try now)** on the landing page to enter guest mode in one click (the app itself lives at `/app/`). No sign-up. UI and replies are in Hebrew.
 
 1. Open the sample client and review its documents and extracted fields.
 2. Ask about a value in the documents — then ask about one that's missing. It should say it doesn't know instead of inventing a number.

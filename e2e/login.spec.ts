@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // match ALLOWED_USERS in backend/src/test/testEnv.ts; the client list is
 // seeded by backend/src/test/e2eServer.ts into the in-memory test database.
 test("login reaches the app and shows the seeded client", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app/");
 
   await expect(page.getByLabel("שם משתמש")).toBeVisible();
   await page.getByLabel("שם משתמש").fill("testuser");
@@ -23,7 +23,7 @@ test("login reaches the app and shows the seeded client", async ({ page }) => {
 });
 
 test("Ctrl+K opens the command palette and jumps the chat to a client", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await page.getByLabel("שם משתמש").fill("testuser");
   await page.getByLabel("סיסמה", { exact: true }).fill("testpass");
   await page.getByRole("button", { name: "התחברות" }).click();

@@ -3,7 +3,8 @@
 #
 # CSP notes:
 # - script-src 'self' only: the Vite build emits no inline scripts (verified in
-#   dist/index.html). If a future build inlines a script, the browser console
+#   dist/index.html and dist/app/index.html; the landing page's JSON-LD block is
+#   data, never executed). If a future build inlines a script, the browser console
 #   will flag the violation — do NOT add 'unsafe-inline', fix the build.
 # - style-src allows 'unsafe-inline': Radix/Tailwind inject <style> at runtime.
 # - connect-src is the Railway API origin (see client/.env.production); the

@@ -3,14 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="kay.ai — עוזרת AI ליועצי משכנתאות: שיחה על תיקי לקוחות, חילוץ מסמכים ובדיקתם מול כללים." />
+    <title>קאיה | עוזרת AI ליועצי משכנתאות</title>
+    <meta name="description" content="קאיה קוראת תלושי שכר ודפי בנק, מסמנת מה חסר בתיק ועונה על שאלות על כל הלקוחות. בעברית, בלי התקנה." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:site_name" content="kay.ai" />
+    <meta property="og:title" content="קאיה | עוזרת AI ליועצי משכנתאות" />
+    <meta property="og:description" content="מעלים מסמכים. קאיה קוראת, בודקת ומסמנת מה חסר." />
     <meta name="theme-color" content="#eef6f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
-    <title>kay.ai · עוזרת ליועצי משכנתאות</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "קאיה (kay.ai)",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "he",
+        "description": "עוזרת AI ליועצי משכנתאות: קריאת תלושי שכר ודפי בנק, בדיקת תיקים ושאלות על כל הלקוחות."
+      }
+    </script>
+    <script type="module" src="/src/landing/main.ts"></script>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="overflow-x-clip">
+    <!-- include:header -->
+    <main>
+      <!-- include:hero -->
+      <!-- include:questions -->
+      <!-- include:how -->
+      <!-- include:features -->
+      <!-- include:faq -->
+      <!-- include:cta -->
+    </main>
+    <!-- include:footer -->
   </body>
 </html>

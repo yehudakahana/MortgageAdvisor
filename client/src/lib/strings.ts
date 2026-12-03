@@ -20,6 +20,7 @@ export const APP_TEXT = {
   themeToDark: "מעבר למצב כהה",
   themeToLight: "מעבר למצב בהיר",
   signedInAs: (name: string) => `מחובר: ${name}`,
+  moreActions: "עוד פעולות",
 };
 
 export const LOGIN_TEXT = {

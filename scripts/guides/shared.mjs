@@ -55,7 +55,9 @@ export async function login(page, base) {
   await page.getByLabel("שם משתמש").fill("testuser");
   await page.getByLabel("סיסמה", { exact: true }).fill("testpass");
   await page.getByRole("button", { name: "התחברות" }).click();
-  await page.getByRole("button", { name: "התנתקות" }).waitFor();
+  // Search sits in the header on every screen size (logout folds into the
+  // "more" sheet on phones).
+  await page.getByRole("button", { name: "חיפוש ופקודות" }).waitFor();
   await page.mouse.move(0, 799);
 }
 

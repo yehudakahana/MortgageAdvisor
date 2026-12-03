@@ -1,4 +1,5 @@
-/* Landing page building blocks and the small looping demos inside the cards. */
+/* Landing page building blocks and the small looping demos inside the cards.
+   Blocks use :where() (zero specificity) so utilities on the same element win. */
 :where(.chip) { @apply flex items-center gap-2.5 rounded-xl border bg-card/90 px-3 py-2 text-sm shadow-xl shadow-foreground/10 backdrop-blur; }
 :where(.chip-icon) { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg; }
 :where(.chip-icon svg) { @apply h-[18px] w-[18px]; }
@@ -18,10 +19,12 @@
 :where(.field) { @apply flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm; }
 :where(.rule) { @apply flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2; }
 :where(.rule-mark) { @apply h-[18px] w-[18px] shrink-0; }
-:where(.key) { @apply rounded-md border bg-card px-2 py-1 font-sans text-xs text-foreground; box-shadow: 0 2px 0 hsl(var(--border)); }
+.key { @apply rounded-md border bg-card px-2 py-1 font-sans text-xs text-foreground; box-shadow: 0 2px 0 hsl(var(--border)); }
 :where(.palette-hl) { @apply absolute inset-x-1 top-1 h-9 rounded-lg bg-brand-soft; }
 :where(.expire-bar) { transform-origin: right; }
-:where(.faq-q) { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start font-medium; }
+/* summary and kbd get Tailwind preflight type styles (display: list-item,
+   monospace), so these two keep a real class selector to win over them. */
+.faq-q { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start font-medium; }
 .faq-q::-webkit-details-marker { display: none; }
 :where(.faq-chevron) { @apply h-5 w-5 shrink-0 text-muted-foreground; transition: transform 0.35s var(--ease-out); }
 .faq[open] .faq-chevron { transform: rotate(180deg); }

@@ -87,6 +87,9 @@ export const MOBILE_TOUR = [
   {
     file: "m/8",
     async capture(page) {
+      // On phones settings sit in the header's "more" sheet.
+      await page.getByRole("button", { name: "עוד פעולות" }).click();
+      await settle(page);
       await page.getByRole("button", { name: "הגדרות" }).click();
       await settle(page);
     },

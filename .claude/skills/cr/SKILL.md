@@ -26,9 +26,13 @@ The user may pass an optional argument:
 
 ### Case A — PR number provided
 
-1. Run `gh pr view <number>` to confirm the PR exists and is open.
-2. Run `gh pr diff <number>` to fetch the full diff.
-3. Run `gh pr view <number> --json title,body,author,baseRefName,headRefName` to get metadata.
+Use `gh api` (REST) only — `gh pr view/diff` rely on GraphQL, which is blocked in cloud sessions.
+`R=repos/yehudakahana/MortgageAdvisor`.
+
+1. Fetch metadata and confirm `state` is `open`:
+   `gh api $R/pulls/<number> --jq '{state, title, body, author: .user.login, base: .base.ref, head: .head.ref}'`
+2. Fetch the full diff:
+   `gh api $R/pulls/<number> -H "Accept: application/vnd.github.diff"`
 4. Continue to the **Review** section below.
 
 ### Case B — Commit SHA provided
@@ -39,8 +43,9 @@ The user may pass an optional argument:
 
 ### Case C — No argument (current branch diff)
 
-1. Run `git log main..HEAD --oneline` to list commits on this branch.
-2. Run `git diff main...HEAD` to get the full diff against `main`.
+1. Run `git fetch origin main --quiet` (cloud sessions have no local `main`).
+2. Run `git log origin/main..HEAD --oneline` to list commits on this branch.
+3. Run `git diff origin/main...HEAD` to get the full diff against `main`.
 3. Continue to the **Review** section below.
 
 ---

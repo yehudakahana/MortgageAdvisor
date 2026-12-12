@@ -4,7 +4,7 @@ import { clearSpotlight, login, openClient, settle, sidebar, spotlight } from ".
 // there, and search opens from the header icon. Saved as tour/m/<n>.png and
 // served to small screens via <picture>.
 const drawer = async (page) => {
-  await page.getByRole("button", { name: "פתח רשימת לקוחות" }).click();
+  await page.getByRole("button", { name: "פתיחת רשימת הלקוחות" }).click();
   await settle(page);
 };
 const openDana = async (page) => {

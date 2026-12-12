@@ -157,7 +157,9 @@ describe("atomic upload cap", () => {
     const rs = await Promise.all(Array.from({ length: 15 }, () => upload(g, clientId)));
     const ok = rs.filter((r) => r.status === 201).length;
     expect(ok).toBe(GUEST_LIMITS.uploads);
-    expect(rs.filter((r) => r.status === 403).length).toBe(15 - ok);
+    // Over-cap requests are refused by the lifetime upload quota (429) or the
+    // slot counter (403), whichever they reach first.
+    expect(rs.filter((r) => r.status === 403 || r.status === 429).length).toBe(15 - ok);
     const client = await ClientModel.findOne({ id: clientId });
     expect(client?.documents.length).toBe(GUEST_LIMITS.uploads);
     expect((await counters(g.id)).uploads).toBe(GUEST_LIMITS.uploads);
@@ -171,12 +173,14 @@ describe("atomic upload cap", () => {
     expect((await counters(g.id)).uploads).toBe(0);
   });
 
-  it("unknown client (404) releases the slot and removes the orphan R2 object", async () => {
+  it("unknown client (404) takes no slot and never writes to R2", async () => {
     const { g } = await setup("u3");
     const r = await upload(g, "no-such-client");
     expect(r.status).toBe(404);
     expect((await counters(g.id)).uploads).toBe(0);
-    expect(safeDeleteObject).toHaveBeenCalledTimes(1);
+    // Ownership is checked before any R2 write, so there is no orphan to remove.
+    expect(uploadObject).not.toHaveBeenCalled();
+    expect(safeDeleteObject).not.toHaveBeenCalled();
   });
 
   it("doc delete frees a slot exactly once under parallel deletes; client delete frees all its docs", async () => {

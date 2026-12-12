@@ -80,7 +80,7 @@ export default function UsersTab() {
   }
 
   return (
-    <div className="space-y-4 p-5">
+    <div className="space-y-4 p-5 max-sm:p-4">
       <CreateUserForm onCreated={(url) => { setLink({ type: "invite", url }); reload(); }} />
       {loadError && <p className="text-sm text-destructive" role="alert">{ADMIN_TEXT.loadFailed}</p>}
       {!users && !loadError && <p className="text-sm text-muted-foreground">{ADMIN_TEXT.loading}</p>}

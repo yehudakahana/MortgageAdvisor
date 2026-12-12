@@ -32,8 +32,8 @@ export default function CreateUserForm({ onCreated }: CreateUserFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border p-4">
-      <h3 className="font-semibold">{ADMIN_TEXT.newUser}</h3>
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border p-4">
+      <h3 className="font-medium">{ADMIN_TEXT.newUser}</h3>
       <UserFormFields values={values} onChange={setValues} showUsername idPrefix="new-user" />
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
       <Button type="submit" disabled={busy}>{busy ? ADMIN_TEXT.creating : ADMIN_TEXT.create}</Button>

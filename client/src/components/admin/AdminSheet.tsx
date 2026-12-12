@@ -52,7 +52,7 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
     const tabs: Tab[] = status.mfaEnabled ? ["users", "audit"] : ["users", "audit", "mfa"];
     return (
       <>
-        <div role="tablist" aria-label={ADMIN_TEXT.title} className="flex gap-1 px-5">
+        <div role="tablist" aria-label={ADMIN_TEXT.title} className="flex gap-1 overflow-x-auto px-5 max-sm:px-3">
           {tabs.map((id) => (
             <button
               key={id}
@@ -61,7 +61,7 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                "rounded-t-md px-3 py-2 text-sm font-medium transition-colors",
+                "shrink-0 whitespace-nowrap rounded-t-md px-3 py-2 text-sm font-medium transition-colors",
                 tab === id ? "border-b-2 border-brand text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -80,9 +80,9 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="end" className="w-[64rem] max-w-[96vw] p-0">
+      <SheetContent side="end" className="w-[64rem] max-w-[96vw] p-0 max-sm:max-w-full">
         <div className="flex h-full flex-col">
-          <div className="px-5 pb-2 pt-5">
+          <div className="px-5 pb-2 pt-5 max-sm:px-4">
             <SheetTitle>{ADMIN_TEXT.title}</SheetTitle>
             <SheetDescription className="text-xs">{ADMIN_TEXT.description}</SheetDescription>
           </div>

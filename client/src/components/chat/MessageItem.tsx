@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { CHAT_TEXT } from "@/lib/strings";
 import { toast } from "@/lib/toast";
 import ChatMarkdown from "../ChatMarkdown";
-import LLMSourceNote from "../LLMSourceNote";
 
 interface Props {
   message: ChatMessage;
@@ -72,7 +71,6 @@ export default function MessageItem({ message, onRetry, quiet }: Props) {
             </button>
           )
         )}
-        {message.llm && <LLMSourceNote source={message.llm} className="ms-1" />}
       </div>}
     </div>
   );

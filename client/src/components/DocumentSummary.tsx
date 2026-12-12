@@ -3,7 +3,6 @@ import { fieldLabel, groupFields } from "@/lib/documentFields";
 import { DOCUMENTS_TEXT } from "@/lib/strings";
 import { FieldList, FieldTable, Label, Section } from "./DocumentSummaryFields";
 import type { Document } from "../types/client";
-import LLMSourceNote from "./LLMSourceNote";
 
 // Renders the AI extraction already stored on the document (no new LLM calls).
 // The stored blob is English-keyed and mixes scalars, nested objects and row
@@ -78,12 +77,6 @@ export default function DocumentSummary({ doc }: { doc: Document }) {
             </p>
           )}
         </div>
-      )}
-
-      {ed?.extractedBy && (
-        <p className="text-xs text-muted-foreground">
-          {DOCUMENTS_TEXT.extractedBy} <LLMSourceNote source={ed.extractedBy} />
-        </p>
       )}
     </div>
   );

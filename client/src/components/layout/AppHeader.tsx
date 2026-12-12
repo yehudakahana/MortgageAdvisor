@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CircleHelp, EllipsisVertical, LogOut, Moon, Search, Settings, Sun, Users } from "lucide-react";
+import { CircleHelp, EllipsisVertical, LogOut, Moon, Search, Settings, ShieldCheck, Sun, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { APP_TEXT, HELP_TEXT, PALETTE_TEXT, SETTINGS_TEXT } from "@/lib/strings";
+import { ADMIN_TEXT, APP_TEXT, HELP_TEXT, PALETTE_TEXT, SETTINGS_TEXT } from "@/lib/strings";
 import { isDarkActive, setTheme } from "@/lib/theme";
 import { useAuth } from "../../auth/AuthContext";
 import GuestBadge from "../GuestBadge";
@@ -13,6 +13,8 @@ interface Props {
   onOpenPalette: () => void;
   onOpenSettings: () => void;
   onOpenHelp: () => void;
+  // Superadmin only: opens user management. Omitted for everyone else.
+  onOpenAdmin?: () => void;
   // Mobile only: the clients list lives in a drawer.
   onOpenClients?: () => void;
 }
@@ -21,7 +23,7 @@ interface Props {
 // actions on the end. Neutral surface + hairline border - no gradient, no
 // shadow - so the conversation, not the chrome, carries the screen. On phones
 // the secondary actions fold into one "more" sheet so the row never overflows.
-export default function AppHeader({ onOpenPalette, onOpenSettings, onOpenHelp, onOpenClients }: Props) {
+export default function AppHeader({ onOpenPalette, onOpenSettings, onOpenHelp, onOpenAdmin, onOpenClients }: Props) {
   const { username, isGuest, logout } = useAuth();
   const [dark, setDark] = useState(isDarkActive);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -35,6 +37,7 @@ export default function AppHeader({ onOpenPalette, onOpenSettings, onOpenHelp, o
     { label: dark ? APP_TEXT.themeToLight : APP_TEXT.themeToDark, icon: dark ? Sun : Moon, onClick: toggleTheme },
     { label: HELP_TEXT.open, icon: CircleHelp, onClick: onOpenHelp },
     { label: SETTINGS_TEXT.openSettings, icon: Settings, onClick: onOpenSettings },
+    ...(onOpenAdmin ? [{ label: ADMIN_TEXT.open, icon: ShieldCheck, onClick: onOpenAdmin }] : []),
     { label: APP_TEXT.logout, icon: LogOut, onClick: logout },
   ];
 

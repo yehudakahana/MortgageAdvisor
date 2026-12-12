@@ -8,6 +8,8 @@ import authRouter from "./routes/auth";
 import guestAuthRouter from "./routes/guestAuth";
 import settingsRouter from "./routes/settings";
 import validationRouter from "./routes/validation";
+import passwordRouter from "./routes/password";
+import adminRouter from "./routes/admin";
 import { authenticateToken } from "./middleware/authMiddleware";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandlers";
 
@@ -61,6 +63,7 @@ app.use(express.json({ limit: "100kb" }));
 // Public routes (no token required).
 app.use("/api/login", authRouter);
 app.use("/api/auth/guest", guestAuthRouter);
+app.use("/api/auth/password", passwordRouter);
 // Railway injects RAILWAY_GIT_COMMIT_SHA at build time, so the deployed commit
 // is reported here - this is how we tell a stale deploy from a real bug.
 const COMMIT_SHA = (process.env.RAILWAY_GIT_COMMIT_SHA ?? "unknown").slice(0, 7);
@@ -78,6 +81,8 @@ app.use("/api/upload", uploadRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/validation", validationRouter);
+// Superadmin only (user system). requireAdmin re-checks role and 2FA.
+app.use("/api/admin", adminRouter);
 
 // Must stay last: JSON 404 for unknown routes, then the JSON error handler.
 app.use(notFoundHandler);

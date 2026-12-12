@@ -54,6 +54,7 @@ export async function authFetch(input: string, init: RequestInit = {}) {
     localStorage.removeItem("user_token");
     localStorage.removeItem("username");
     localStorage.removeItem("is_guest");
+    localStorage.removeItem("role");
     if (wasGuest) {
       clearGuestBrowserData({ includeDeviceId: true });
       toast(GUEST_TEXT.sessionExpired);
@@ -78,16 +79,20 @@ export async function loginAsGuest() {
   return res.json() as Promise<{ token: string; username: string; isGuest: boolean }>;
 }
 
-export async function login(username: string, password: string) {
+// Either a session, or (superadmin with 2FA) a pending token for the code step.
+export type LoginResult =
+  | { token: string; username: string; role?: string; mfaRequired?: undefined }
+  | { mfaRequired: true; pendingToken: string };
+
+export async function login(username: string, password: string): Promise<LoginResult> {
   const res = await fetch(`${BASE}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  // Keep the server's Hebrew reason (e.g. the brute-force rate limit) so the
-  // form can say "too many attempts" instead of "wrong password".
+  // Carries the status so a disabled account (403) can show its own message.
   if (!res.ok) throw await apiError(res, "Login failed");
-  return res.json() as Promise<{ token: string; username: string }>;
+  return res.json() as Promise<LoginResult>;
 }
 
 // clientId is optional: omit it for global chat (queries all clients).

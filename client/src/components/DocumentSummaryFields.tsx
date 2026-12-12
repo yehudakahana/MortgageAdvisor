@@ -25,7 +25,7 @@ export function Value({ value }: { value: string }) {
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">{title}</p>
+      <p className="mb-2 text-xs font-medium text-muted-foreground">{title}</p>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export function Section({ title, children }: { title: string; children: React.Re
 
 export function FieldList({ entries }: { entries: [string, string][] }) {
   return (
-    <dl className="divide-y divide-border/50 rounded-lg border border-border/60">
+    <dl className="divide-y divide-border rounded-xl border">
       {entries.map(([key, value]) => (
         <div key={key} className="flex gap-3 px-3 py-2 text-sm">
           <dt className="text-muted-foreground shrink-0 w-2/5">
@@ -51,24 +51,24 @@ export function FieldList({ entries }: { entries: [string, string][] }) {
 export function FieldTable({ rows }: { rows: Record<string, unknown>[] }) {
   const columns = tableColumns(rows);
   return (
-    <div className="overflow-x-auto rounded-lg border border-border/60">
+    <div className="overflow-x-auto rounded-xl border">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border/50 bg-muted/40">
+          <tr className="border-b bg-muted">
             {columns.map((col) => (
-              <th key={col} className="px-3 py-2 text-start text-[11px] font-medium text-muted-foreground">
+              <th key={col} className="px-3 py-2 text-start text-xs font-medium text-muted-foreground">
                 <Label field={col} />
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/50">
+        <tbody className="divide-y divide-border">
           {rows.map((row, i) => (
             <tr key={i}>
               {columns.map((col) => (
                 <td key={col} className="px-3 py-2 text-foreground">
                   {isEmpty(row[col]) ? (
-                    <span className="text-muted-foreground/40">—</span>
+                    <span className="text-muted-foreground">—</span>
                   ) : (
                     <Value value={formatValue(row[col])} />
                   )}

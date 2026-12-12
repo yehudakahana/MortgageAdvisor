@@ -45,7 +45,7 @@ curl -s -m 20 https://mortageadvisor-production.up.railway.app/api/health
 ### 3. Client — what is live
 
 ```
-curl -s -m 20 https://mortgage-advisor.yehuda-kahana.workers.dev/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.js'
+curl -s -m 20 https://mortgage-advisor.yehuda-kahana.workers.dev/app/ | grep -o 'assets/app-[A-Za-z0-9_-]*\.js'
 ```
 
 Compare that bundle hash to a local `npm --prefix client run build` output only if

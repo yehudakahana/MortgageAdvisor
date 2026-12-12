@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: npm audit --omit=dev (${{ matrix.dir }})
         working-directory: ${{ matrix.dir }}
         run: npm audit --omit=dev --audit-level=high
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: npm audit (${{ matrix.dir }})
         working-directory: ${{ matrix.dir }}
         continue-on-error: true

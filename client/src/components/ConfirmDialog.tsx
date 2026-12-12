@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { COMMON_TEXT } from "@/lib/strings";
 
 interface ConfirmDialogProps {
@@ -12,7 +11,10 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-// Lightweight modal confirmation dialog (replaces window.confirm).
+// Destructive-action confirmation, on Radix Dialog so it gets a real focus
+// trap, focus return to the trigger, scroll lock and Esc handling (the old
+// hand-rolled overlay let Tab escape behind it). role="alertdialog" and the
+// safe choice (cancel) focused first.
 export default function ConfirmDialog({
   open,
   message,
@@ -21,34 +23,28 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    cancelRef.current?.focus();
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onCancel();
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onCancel]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onCancel} aria-hidden="true" />
-      <Card role="dialog" aria-modal="true" aria-label={message} className="relative z-10 w-full max-w-sm p-5 shadow-lg">
-        <p className="text-sm leading-relaxed">{message}</p>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button ref={cancelRef} size="sm" variant="outline" onClick={onCancel}>
-            {cancelLabel}
-          </Button>
-          <Button size="sm" variant="destructive" onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </Card>
-    </div>
+    <DialogPrimitive.Root open={open} onOpenChange={(next) => !next && onCancel()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
+        <DialogPrimitive.Content
+          role="alertdialog"
+          aria-describedby={undefined}
+          className="fixed inset-x-0 top-1/2 z-50 mx-auto w-[calc(100%-2rem)] max-w-sm -translate-y-1/2 rounded-2xl border bg-card p-5 shadow-xl focus:outline-none"
+        >
+          <DialogPrimitive.Title className="text-[15px] leading-relaxed">{message}</DialogPrimitive.Title>
+          <div className="mt-5 flex justify-end gap-2">
+            <DialogPrimitive.Close asChild>
+              <Button size="sm" variant="ghost" autoFocus>
+                {cancelLabel}
+              </Button>
+            </DialogPrimitive.Close>
+            <Button size="sm" variant="destructive" onClick={onConfirm}>
+              {confirmLabel}
+            </Button>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

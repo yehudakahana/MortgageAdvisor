@@ -17,7 +17,19 @@ function ownerOf(req: Request): string {
   return req.user?.id ?? "";
 }
 
-// Every query below is scoped by userId — a record owned by another user is
+// Per-field length ceilings. These fields are injected verbatim into every
+// LLM prompt for the client (chatContext.buildClientData), so an unbounded
+// notes field would be an unbounded, paid prompt. Exported for tests.
+export const CLIENT_FIELD_LIMITS = { name: 120, phone: 30, email: 200, notes: 5000 } as const;
+
+function tooLong(fields: Partial<Record<keyof typeof CLIENT_FIELD_LIMITS, unknown>>): boolean {
+  return (Object.keys(fields) as (keyof typeof CLIENT_FIELD_LIMITS)[]).some((key) => {
+    const value = fields[key];
+    return typeof value === "string" && value.length > CLIENT_FIELD_LIMITS[key];
+  });
+}
+
+// Every query below is scoped by userId - a record owned by another user is
 // indistinguishable from a missing one (404), never a 403 that leaks existence.
 router.get("/", async (req: Request, res: Response) => {
   try {
@@ -48,6 +60,9 @@ router.post("/", guestClientCap, async (req: Request, res: Response) => {
   if (!isOptionalString(email) || !isOptionalString(notes)) {
     return res.status(400).json({ error: CLIENT_MESSAGES.fieldsMustBeStrings });
   }
+  if (tooLong({ name, phone, email, notes })) {
+    return res.status(400).json({ error: CLIENT_MESSAGES.fieldTooLong });
+  }
   // Guests: reserve one of the own-client slots atomically BEFORE writing, so
   // simultaneous requests cannot overshoot the cap (the middleware count above
   // is only an early reject). Released if the write fails or the client is deleted.
@@ -64,10 +79,10 @@ router.post("/", guestClientCap, async (req: Request, res: Response) => {
     const client = await ClientModel.create({
       id: randomUUID(),
       userId: ownerOf(req),
-      name,
-      phone,
-      email: email ?? "",
-      notes: notes ?? "",
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email?.trim() ?? "",
+      notes: notes?.trim() ?? "",
       documents: [],
     });
     res.status(201).json(client);
@@ -88,7 +103,16 @@ router.patch("/:id", async (req: Request, res: Response) => {
     if (!isOptionalString(value)) {
       return res.status(400).json({ error: CLIENT_MESSAGES.updateFieldsMustBeStrings });
     }
-    if (value !== undefined) update[field] = value;
+    if (value === undefined) continue;
+    // name/phone are required: an update may change them, never blank them
+    // (findOneAndUpdate skips schema validators, so guard here).
+    if ((field === "name" || field === "phone") && !isNonEmptyString(value)) {
+      return res.status(400).json({ error: CLIENT_MESSAGES.requiredFields });
+    }
+    update[field] = value.trim();
+  }
+  if (tooLong(update)) {
+    return res.status(400).json({ error: CLIENT_MESSAGES.fieldTooLong });
   }
   if (Object.keys(update).length === 0) {
     return res.status(400).json({ error: CLIENT_MESSAGES.noValidUpdateFields });
@@ -120,7 +144,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
       if (!deleted.isSample) await releaseGuestCounter(ownerOf(req), "ownClients").catch(() => undefined);
       await releaseGuestCounter(ownerOf(req), "uploads", ownDocs).catch(() => undefined);
     }
-    // Best-effort R2 cleanup — never fail the response over storage errors.
+    // Best-effort R2 cleanup - never fail the response over storage errors.
     // Shared sample files are skipped inside safeDeleteObject.
     for (const doc of deleted.documents) {
       if (doc.key) await safeDeleteObject(doc.key);

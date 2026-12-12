@@ -6,7 +6,7 @@ import {
   getObjectBuffer,
   getViewUrl,
 } from "../services/storageService";
-import { formatExtractionError, setExtraction } from "./uploadController";
+import { formatExtractionError, setExtraction } from "./documentHelpers";
 import { CLIENT_MESSAGES, DOCUMENT_MESSAGES } from "../constants/messages";
 import { releaseGuestCounter } from "../services/guestQuotaService";
 import { SAMPLE_KEY_PREFIX } from "../constants/guest";
@@ -30,7 +30,7 @@ export async function deleteDocument(req: Request, res: Response) {
   const doc = client.documents.find((d) => d.id === docId);
   if (!doc) return res.status(404).json({ error: DOCUMENT_MESSAGES.notFound });
 
-  // Shared sample files (samples/*) survive this — guard inside safeDeleteObject.
+  // Shared sample files (samples/*) survive this - guard inside safeDeleteObject.
   if (doc.key) await safeDeleteObject(doc.key);
 
   try {
@@ -53,7 +53,7 @@ export async function deleteDocument(req: Request, res: Response) {
   }
 }
 
-// Short-lived (15-min) presigned GET URL — the only way to view a private file.
+// Short-lived (15-min) presigned GET URL - the only way to view a private file.
 // `?mode=download` forces an attachment (with the original filename); otherwise
 // the browser previews inline (PDF/image). Office files can't render inline, so
 // they always come back as an attachment regardless of mode.

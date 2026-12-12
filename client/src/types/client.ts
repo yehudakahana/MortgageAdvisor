@@ -41,6 +41,7 @@ export interface Client {
   name: string;
   phone: string;
   email: string;
+  notes?: string;
   documents: Document[];
 }
 
@@ -51,11 +52,13 @@ export const DOC_TYPE_LABELS: Record<string, string> = {
   other: "אחר",
 };
 
-export const DOC_TYPE_STYLES: Record<string, string> = {
-  paystub: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  bank_statement: "bg-blue-50 text-blue-700 border-blue-200",
-  id_card: "bg-amber-50 text-amber-700 border-amber-200",
-  other: "bg-gray-50 text-gray-600 border-gray-200",
+// Category color as a small dot (not a filled badge): color marks the kind of
+// document, the label stays quiet text.
+export const DOC_TYPE_DOT: Record<string, string> = {
+  paystub: "bg-emerald-500",
+  bank_statement: "bg-sky-500",
+  id_card: "bg-amber-500",
+  other: "bg-muted-foreground/50",
 };
 
 export function formatUploadDate(dateStr: string): string {

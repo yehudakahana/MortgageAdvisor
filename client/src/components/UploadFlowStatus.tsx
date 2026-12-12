@@ -18,20 +18,20 @@ export default function UploadFlowStatus({ stage }: { stage: FlowStage }) {
   const current = ORDER.indexOf(stage);
 
   return (
-    <ol role="status" aria-live="polite" className="space-y-1.5 rounded-lg bg-card/60 px-3 py-2.5">
+    <ol role="status" aria-live="polite" className="space-y-1.5 rounded-lg bg-muted px-3 py-2.5">
       {STEPS.map((step) => {
         const idx = ORDER.indexOf(step.key);
         const state = idx < current ? "done" : idx === current ? "active" : "pending";
         return (
           <li key={step.key} className="flex items-center gap-2 text-sm">
             {state === "done" ? (
-              <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
             ) : state === "active" ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
             ) : (
               <span className="h-4 w-4 shrink-0 rounded-full border border-border" aria-hidden="true" />
             )}
-            <span className={cn(state === "pending" ? "text-muted-foreground/60" : "text-foreground")}>
+            <span className={cn(state === "pending" ? "text-muted-foreground" : "text-foreground")}>
               {step.label}
             </span>
           </li>

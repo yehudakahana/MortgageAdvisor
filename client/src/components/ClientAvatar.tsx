@@ -1,13 +1,18 @@
+// Neutral initials disc. Color is reserved for content and state, so avatars
+// stay quiet (no gradient per client).
 export default function ClientAvatar({ name }: { name: string }) {
   const initials = name
     .trim()
-    .split(" ")
+    .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0] ?? "")
     .join("");
   return (
-    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-800 flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-sm">
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium text-muted-foreground"
+    >
       {initials}
-    </div>
+    </span>
   );
 }

@@ -3,6 +3,20 @@ import { tokenExpiryMs } from "@/lib/jwt";
 import { clearAllChats } from "@/lib/chatStorage";
 import { toast } from "@/lib/toast";
 import { LOGIN_TEXT } from "@/lib/strings";
+import { clearGuestBrowserData, isTokenExpired } from "@/lib/guestBrowserData";
+
+// A guest token past its exp belongs to an account the server has purged (or is
+// about to): drop it and the guest leftovers before the first render.
+function dropExpiredGuestSession(): void {
+  const token = localStorage.getItem("user_token");
+  if (token && localStorage.getItem("is_guest") === "1" && isTokenExpired(token)) {
+    localStorage.removeItem("user_token");
+    localStorage.removeItem("username");
+    localStorage.removeItem("is_guest");
+    clearGuestBrowserData({ includeDeviceId: true });
+  }
+}
+dropExpiredGuestSession();
 
 type AuthState = {
   username: string | null;
@@ -34,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Stable identity: it's a listener target and a memo dependency elsewhere.
   // Also wipes this tab's saved conversations (client financial details).
   const logout = useCallback(() => {
+    if (localStorage.getItem("is_guest") === "1") clearGuestBrowserData({ includeDeviceId: false });
     localStorage.removeItem("user_token");
     localStorage.removeItem("username");
     localStorage.removeItem("is_guest");

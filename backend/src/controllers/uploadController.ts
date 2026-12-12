@@ -10,8 +10,18 @@ import {
 } from "../services/storageService";
 import { isDocumentType } from "../validation/validators";
 import { decodeOriginalName, formatExtractionError, setExtraction } from "./documentHelpers";
-import { refundGuestQuota } from "../services/guestQuotaService";
-import { CLIENT_MESSAGES, DOCUMENT_MESSAGES, UPLOAD_MESSAGES } from "../constants/messages";
+import {
+  refundGuestQuota,
+  releaseGuestCounter,
+  reserveGuestCounter,
+} from "../services/guestQuotaService";
+import { GUEST_LIMITS } from "../constants/guest";
+import {
+  CLIENT_MESSAGES,
+  DOCUMENT_MESSAGES,
+  GUEST_MESSAGES,
+  UPLOAD_MESSAGES,
+} from "../constants/messages";
 
 // guestUploadQuota charged this upload before the handler ran. A failed
 // upload stored nothing, so give the unit back (best-effort, never masks the
@@ -54,6 +64,21 @@ export async function uploadDocument(req: Request, res: Response) {
     return res.status(500).json({ error: CLIENT_MESSAGES.fetchFailed });
   }
 
+  // Guests: reserve an upload slot atomically before any write (the middleware
+  // count is only an early reject). Every failure path below releases it.
+  const guestId = req.user?.isGuest ? req.user.id : null;
+  if (guestId) {
+    const slot = await reserveGuestCounter(guestId, "uploads", GUEST_LIMITS.uploads).catch(
+      () => "error" as const
+    );
+    if (slot !== "ok") await refundUpload(req);
+    if (slot === "error") return res.status(500).json({ error: GUEST_MESSAGES.limitCheckFailed });
+    if (slot === "gone") return res.status(401).json({ error: "Unauthorized" });
+    if (slot === "full") return res.status(403).json({ error: GUEST_MESSAGES.uploadCapReached });
+  }
+  const release = () =>
+    guestId ? releaseGuestCounter(guestId, "uploads").catch(() => undefined) : Promise.resolve();
+
   // Key extension comes from the RESOLVED mime, never the client filename.
   const uuid = randomUUID();
   const key = `uploads/${clientId}/${uuid}.${resolved.ext}`;
@@ -68,6 +93,7 @@ export async function uploadDocument(req: Request, res: Response) {
     });
   } catch (err) {
     console.error("[upload] R2 upload failed:", err);
+    await release();
     await refundUpload(req);
     return res.status(500).json({ error: UPLOAD_MESSAGES.uploadFailed });
   }
@@ -93,12 +119,14 @@ export async function uploadDocument(req: Request, res: Response) {
   } catch (err) {
     console.error("[upload] failed to attach document:", err);
     await safeDeleteObject(key); // avoid an orphaned R2 object
+    await release();
     await refundUpload(req);
     return res.status(500).json({ error: UPLOAD_MESSAGES.saveFailed });
   }
   if (!updated) {
     // Deleted between the ownership check and the update.
     await safeDeleteObject(key);
+    await release();
     await refundUpload(req);
     return res.status(404).json({ error: CLIENT_MESSAGES.notFound });
   }

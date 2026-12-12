@@ -12,10 +12,10 @@ export const COMMON_TEXT = {
 
 export const APP_TEXT = {
   title: "kay.ai",
-  tagline: "עוזרת יועץ משכנתאות",
+  tagline: "עוזרת ליועצי משכנתאות",
   initial: "ק",
   logout: "התנתקות",
-  openClientsPanel: "פתח רשימת לקוחות",
+  openClientsPanel: "פתיחת רשימת הלקוחות",
   search: "חיפוש",
   themeToDark: "מעבר למצב כהה",
   themeToLight: "מעבר למצב בהיר",
@@ -24,7 +24,7 @@ export const APP_TEXT = {
 };
 
 export const LOGIN_TEXT = {
-  tagline: "עוזרת יועץ משכנתאות · התחברות",
+  tagline: "עוזרת ליועצי משכנתאות · התחברות",
   usernameLabel: "שם משתמש",
   passwordLabel: "סיסמה",
   submit: "התחברות",
@@ -38,7 +38,7 @@ export const LOGIN_TEXT = {
 };
 
 export const GUEST_TEXT = {
-  loginButton:"כניסה כאורח",
+  loginButton: "כניסה כאורח",
   loggingIn: "יוצר חשבון אורח...",
   loginFailed: "כניסת האורח נכשלה. נסו שוב.",
   displayName: "אורח",
@@ -47,11 +47,11 @@ export const GUEST_TEXT = {
   badgeQuota: (remaining: number) => `נותרו ${remaining}/20 הודעות`,
   welcomeTitle: "ברוכים הבאים למצב אורח",
   welcomeIntro:
-    "זוהי סביבת הדגמה של kay.ai עם לקוח לדוגמה ונתונים פיקטיביים בלבד.",
+    "סביבת הדגמה של kay.ai, עם לקוח לדוגמה ונתונים בדויים בלבד.",
   welcomeLimitChat: "עד 20 הודעות צ'אט",
   welcomeLimitClients: "עד 2 לקוחות חדשים",
-  welcomeLimitUploads: "עד 5 העלאות קבצים (מקסימום 5MB לקובץ)",
-  welcomeLimitTtl: "כל הנתונים נמחקים אוטומטית לאחר 24 שעות",
+  welcomeLimitUploads: "עד 5 העלאות קבצים, עד 5MB לקובץ",
+  welcomeLimitTtl: "כל הנתונים נמחקים אוטומטית אחרי 24 שעות",
   welcomeConfirm: "הבנתי, בואו נתחיל",
   sessionExpired: "פג תוקף מצב האורח",
 };
@@ -59,10 +59,10 @@ export const GUEST_TEXT = {
 export const CHAT_TEXT = {
   assistantName: "קאיה",
   assistantInitial: "ק",
-  userName: "אתה",
+  userName: "אני",
   userInitial: "א",
   newConversation: "שיחה חדשה",
-  inputPlaceholder: "שאל את קאיה משהו...",
+  inputPlaceholder: "שאלו את קאיה...",
   fallbackGreeting: "היי, אני קאיה. אפשר לשאול כל שאלה על התיקים.",
   networkError: "בעיה בחיבור לשרת. בדקו את החיבור ונסו שוב.",
   replyError: "קאיה לא הצליחה לענות כרגע. נסו שוב בעוד רגע.",
@@ -123,9 +123,9 @@ export const CLIENTS_TEXT = {
   loading: "טוען לקוחות...",
   loadFailed: "טעינת הלקוחות נכשלה. נסו לרענן.",
   emptyList: "אין לקוחות עדיין.",
-  emptyListHint: 'לחץ "לקוח חדש" להוספת הלקוח הראשון.',
+  emptyListHint: 'לחצו על "לקוח חדש" כדי להוסיף את הלקוח הראשון.',
   noSearchResults: "לא נמצאו לקוחות.",
-  deleteClient: "מחק לקוח",
+  deleteClient: "מחיקת לקוח",
   nameLabel: "שם מלא *",
   namePlaceholder: "ישראל ישראלי",
   phoneLabel: "טלפון *",
@@ -133,14 +133,14 @@ export const CLIENTS_TEXT = {
   emailLabel: "אימייל",
   emailPlaceholder: "mail@example.com",
   saving: "שומר...",
-  addClient: "הוסף לקוח",
+  addClient: "הוספת לקוח",
   // Keep wording in sync with CLIENT_MESSAGES.requiredFields in backend/src/constants/messages.ts.
   requiredFields: "שם וטלפון הם שדות חובה.",
   createFailed: "יצירת לקוח נכשלה.",
   deleteClientFailed: "מחיקת הלקוח נכשלה. נסו שוב.",
   deleteDocumentFailed: "מחיקת המסמך נכשלה. נסו שוב.",
-  confirmDeleteClient: "למחוק את הלקוח וכל המסמכים שלו? פעולה זו אינה הפיכה.",
-  confirmDeleteDocument: "למחוק את המסמך? פעולה זו אינה הפיכה.",
+  confirmDeleteClient: "למחוק את הלקוח ואת כל המסמכים שלו? אי אפשר לבטל את זה.",
+  confirmDeleteDocument: "למחוק את המסמך? אי אפשר לבטל את זה.",
 };
 
 export const DOCUMENTS_TEXT = {
@@ -151,10 +151,10 @@ export const DOCUMENTS_TEXT = {
   uploadingProgress: (current: number, total: number) => `מעלה קובץ ${current} מתוך ${total}...`,
   choosePdf: "גררו קבצים לכאן או לחצו לבחירה (PDF או תמונה)",
   dropHere: "שחררו כאן כדי להעלות",
-  uploadFailed: "העלאה נכשלה. PDF או תמונה, מקסימום 10 מגה.",
+  uploadFailed: "ההעלאה נכשלה. אפשר להעלות PDF או תמונה, עד 10MB לקובץ.",
   chatAboutClient: "שיחה על הלקוח",
   editClient: "עריכת פרטים",
-  networkError: "שגיאת תקשורת. נסו שוב",
+  networkError: "בעיה בחיבור לשרת. נסו שוב.",
   uploadSummaryTitle: "סיכום העלאה",
   uploadSummarySubtitle: (ok: number, total: number) => `${ok} מתוך ${total} קבצים הועלו בהצלחה`,
   uploadSucceededSection: "הועלו בהצלחה",
@@ -162,31 +162,31 @@ export const DOCUMENTS_TEXT = {
   view: "צפייה בקובץ",
   download: "הורדת קובץ",
   aiSummary: "סיכום AI",
-  deleteDocument: "מחק מסמך",
-  retryExtraction: "נסה שוב",
+  deleteDocument: "מחיקת מסמך",
+  retryExtraction: "נסו שוב",
   extracting: "מחלץ נתונים מהמסמך...",
   extractionStillRunning: "החילוץ לוקח יותר מהרגיל",
   extractionSucceeded: "המסמך חולץ בהצלחה",
   extractionFailed: "חילוץ המסמך נכשל",
-  showErrorMessage: "הצג את הודעת השגיאה",
+  showErrorMessage: "הצגת הודעת השגיאה",
   popupBlocked: "הדפדפן חסם את פתיחת הקובץ. אפשרו חלונות קופצים ונסו שוב.",
   openFailed: "לא ניתן לפתוח את הקובץ. ייתכן שהוא לא נשמר במערכת.",
   downloadStarted: "ההורדה התחילה. הקובץ יופיע בהורדות של הדפדפן.",
   downloadFailed: "לא ניתן להוריד את הקובץ. ייתכן שהוא לא נשמר במערכת.",
   noExtractedData: "אין נתונים שחולצו מהמסמך.",
   detailsSection: "פרטי המסמך",
-  hideRawText: "הסתר את הטקסט המלא",
-  showRawText: "הצג את הטקסט המלא מהמסמך",
+  hideRawText: "הסתרת הטקסט המלא",
+  showRawText: "הצגת הטקסט המלא מהמסמך",
   extractedBy: "חולץ על ידי",
 };
 
 export const SETTINGS_TEXT = {
   openSettings: "הגדרות",
   title: "כללים מותאמים אישית",
-  description: "כללים אלו ישפיעו על תשובות קאיה בצ'אט",
-  effectHint: "הכללים ייכנסו לתוקף מההודעה הבאה בצ'אט",
+  description: "הכללים האלה קובעים איך קאיה עונה בצ'אט.",
+  effectHint: "שינוי בכללים חל מההודעה הבאה בצ'אט.",
   addPlaceholder: "לדוגמה: תמיד לציין את המסלול המומלץ בתחילת התשובה",
-  addRule: "הוסף כלל",
+  addRule: "הוספת כלל",
   saveRule: "שמירה",
   charCounter: (count: number) => `${count}/200`,
   emptyState: "אין כללים עדיין. הוסיפו כלל ראשון כדי להתאים את תשובות קאיה.",
@@ -198,7 +198,7 @@ export const SETTINGS_TEXT = {
   ruleAdded: "הכלל נוסף בהצלחה",
   ruleUpdated: "הכלל עודכן בהצלחה",
   ruleDeleted: "הכלל נמחק",
-  confirmDeleteRule: "האם למחוק את הכלל?",
+  confirmDeleteRule: "למחוק את הכלל?",
   editRule: "עריכת כלל",
   deleteRule: "מחיקת כלל",
 };
@@ -211,9 +211,9 @@ export const RULES_TABS = {
 
 // Copy for the document-validation rules tab (the chat tab reuses SETTINGS_TEXT).
 export const VALIDATION_RULES_TEXT = {
-  description: "כללים אלו ייבדקו מול המסמכים שהמשתמשת מעלה לתיק",
-  effectHint: "הבדיקה רצה על המסמכים המחולצים של הלקוח, לפי בקשה",
-  addPlaceholder: "לדוגמה: חייב להיות תלוש שכר מ-3 החודשים האחרונים",
+  description: "דרישות שהמסמכים בתיק צריכים לעמוד בהן.",
+  effectHint: "הבדיקה רצה אחרי כל העלאה, ואפשר להריץ אותה גם ידנית.",
+  addPlaceholder: "לדוגמה: חייבים תלושי שכר מ-3 החודשים האחרונים",
   emptyState: "אין כללי בדיקה עדיין. הוסיפו כלל כדי לבדוק מסמכים.",
 };
 
@@ -234,9 +234,9 @@ export const VALIDATION_TEXT = {
 // The automatic post-upload flow: inline staged indicator + final report dialog.
 export const UPLOAD_FLOW_TEXT = {
   stepUpload: "המסמכים עלו בהצלחה",
-  stepExtract: "מתבצע חילוץ ברקע",
-  stepValidate: "מתבצעת בדיקה של הכללים המוגדרים",
-  doneTitle: "הכל הסתיים בהצלחה",
+  stepExtract: "קאיה קוראת את המסמכים",
+  stepValidate: "בודקת את התיק מול הכללים",
+  doneTitle: "הבדיקה הסתיימה",
   uploadsFailedTitle: "חלק מהמסמכים נכשלו בהעלאה",
   reportHeading: "דוח בדיקת מסמכים",
   noRules: "לא הוגדרו כללי בדיקת מסמכים.",
@@ -345,14 +345,14 @@ export const ADMIN_TEXT = {
   tabMfa: "אימות דו-שלבי",
   // 2FA
   mfaTitle: "הפעלת אימות דו-שלבי",
-  mfaIntro: "כלי הניהול זמינים רק אחרי אימות דו-שלבי. הוסיפו את המפתח לאפליקציית אימות (Google Authenticator, Authy וכדומה) והזינו את הקוד שמופיע בה.",
+  mfaIntro: "אימות דו-שלבי מגן על כלי הניהול גם אם הסיסמה דולפת. הוסיפו את המפתח לאפליקציית אימות (Google Authenticator, Authy וכדומה) והזינו את הקוד שמופיע בה.",
   mfaStart: "התחלת הגדרה",
   mfaKeyLabel: "מפתח להזנה ידנית",
   mfaCodeLabel: "קוד מהאפליקציה",
   mfaConfirm: "אישור והפעלה",
-  mfaRecoveryTitle: "קודי שחזור - שמרו אותם במקום בטוח",
-  mfaRecoveryHint: "כל קוד עובד פעם אחת, אם אין גישה לאפליקציה. הם לא יוצגו שוב.",
-  mfaRecoveryDone: "שמרתי, המשך",
+  mfaRecoveryTitle: "קודי שחזור: שמרו אותם במקום בטוח",
+  mfaRecoveryHint: "אם אין גישה לאפליקציה, כל קוד עובד פעם אחת. הקודים לא יוצגו שוב.",
+  mfaRecoveryDone: "שמרתי, אפשר להמשיך",
   mfaReloginNeeded: "אימות דו-שלבי פעיל. התנתקו והתחברו מחדש עם קוד אימות כדי להשתמש בכלי הניהול.",
   // Users table
   colUser: "משתמש",
@@ -393,13 +393,13 @@ export const ADMIN_TEXT = {
   // Link dialog
   inviteLinkTitle: "קישור הזמנה (בתוקף 7 ימים)",
   resetLinkTitle: "קישור איפוס סיסמה (בתוקף 24 שעות)",
-  linkHint: "הקישור מוצג פעם אחת בלבד. שלחו אותו למשתמש - הוא יבחר סיסמה בעצמו. קישור חדש מבטל את הקודם.",
+  linkHint: "הקישור מוצג פעם אחת בלבד. שלחו אותו למשתמש, והוא יבחר סיסמה בעצמו. קישור חדש מבטל את הקודם.",
   copy: "העתקה",
   copied: "הקישור הועתק",
   // Delete
   deleteTitle: (u: string) => `מחיקת ${u}`,
-  deleteWarning: "פעולה בלתי הפיכה: נמחקים כל הלקוחות, המסמכים והכללים של המשתמש.",
-  deleteTypeToConfirm: (u: string) => `להקליד "${u}" לאישור`,
+  deleteWarning: "אי אפשר לבטל את זה: כל הלקוחות, המסמכים והכללים של המשתמש יימחקו.",
+  deleteTypeToConfirm: (u: string) => `לאישור, הקלידו "${u}"`,
   // Audit
   auditTime: "מתי",
   auditActor: "מי",

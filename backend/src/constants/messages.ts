@@ -39,7 +39,7 @@ export const ADMIN_MESSAGES = {
   emailTaken: "כתובת האימייל כבר משויכת למשתמש אחר",
   cannotTargetSelf: "לא ניתן לבצע פעולה זו על החשבון שלך",
   cannotTargetSuperadmin: "לא ניתן להשבית או למחוק מנהל מערכת",
-  userDisabled: "המשתמש מושבת - יש להפעיל אותו לפני יצירת קישור",
+  userDisabled: "המשתמש מושבת. יש להפעיל אותו לפני יצירת קישור",
   confirmMismatch: "לאישור המחיקה יש להקליד את שם המשתמש במדויק",
   requestFailed: "פעולת הניהול נכשלה",
 };
@@ -80,7 +80,7 @@ export const UPLOAD_MESSAGES = {
   noFile: "לא הועלה קובץ",
   fileTooLarge: "הקובץ גדול מדי (מקסימום 10MB)",
   uploadFailed: "העלאת הקובץ נכשלה",
-  unsupportedType: "סוג קובץ לא נתמך",
+  unsupportedType: "סוג הקובץ לא נתמך. אפשר להעלות PDF או תמונה",
   validationFailed: "אימות הקובץ נכשל",
   saveFailed: "שמירת המסמך נכשלה",
 };

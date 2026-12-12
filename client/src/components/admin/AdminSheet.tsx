@@ -53,7 +53,7 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
               onClick={() => setTab(id)}
               className={cn(
                 "rounded-t-md px-3 py-2 text-sm font-medium transition-colors",
-                tab === id ? "border-b-2 border-indigo-600 text-indigo-700" : "text-muted-foreground hover:text-foreground"
+                tab === id ? "border-b-2 border-brand text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
               {id === "users" ? ADMIN_TEXT.tabUsers : ADMIN_TEXT.tabAudit}

@@ -57,10 +57,10 @@ export default function SetPasswordForm({ token, onDone }: { token: string; onDo
   const title = info?.type === "reset" ? SETUP_TEXT.resetTitle : SETUP_TEXT.inviteTitle;
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-bl from-indigo-950 via-indigo-900 to-slate-900 p-4">
-      <Card className="w-full max-w-sm shadow-2xl">
+    <div className="flex min-h-dvh items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <h1 className="text-xl font-bold">{APP_TEXT.title} · {title}</h1>
+          <h1 className="text-xl font-medium">{APP_TEXT.title} · {title}</h1>
           {info && <p className="text-sm text-muted-foreground">{SETUP_TEXT.forUser(info.username)}</p>}
         </CardHeader>
         <CardContent className="space-y-4">

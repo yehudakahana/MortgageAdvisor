@@ -39,7 +39,7 @@ export default function UsersTable({ users, currentUsername, onAction }: UsersTa
           const protectedUser = isSelf || u.role === "superadmin";
           const expired = isPaidExpired(u);
           return (
-            <TableRow key={u.id} className={cn(expired && u.status !== "disabled" && "bg-amber-50")}>
+            <TableRow key={u.id} className={cn(expired && u.status !== "disabled" && "bg-warning/10")}>
               <TableCell>
                 <div className="font-medium" dir="ltr">{u.username}</div>
                 <div className="text-xs text-muted-foreground">{u.name || u.email}</div>
@@ -52,7 +52,7 @@ export default function UsersTable({ users, currentUsername, onAction }: UsersTa
               </TableCell>
               <TableCell>
                 {u.paidUntil ? formatDate(u.paidUntil) : "-"}
-                {expired && <div className="text-xs font-medium text-amber-700">{ADMIN_TEXT.paidExpired}</div>}
+                {expired && <div className="text-xs font-medium text-warning">{ADMIN_TEXT.paidExpired}</div>}
               </TableCell>
               <TableCell>{u.clientCount} / {u.documentCount}</TableCell>
               <TableCell>{formatDate(u.lastLogin)}</TableCell>

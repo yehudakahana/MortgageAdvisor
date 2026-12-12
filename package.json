@@ -2,7 +2,7 @@
   "name": "mortgage-advisor",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "npm run test:fe && npm run test:be",

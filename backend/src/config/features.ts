@@ -8,6 +8,13 @@ export function isUserSystemEnabled(): boolean {
   return process.env.USER_SYSTEM_ENABLED === "true";
 }
 
+// ADMIN_MFA_OPTIONAL=true lets the superadmin use /api/admin without having
+// passed 2FA. Temporary, until 2FA is enrolled: unset it to require 2FA again.
+// Anything but the exact string "true" keeps 2FA required (fail closed).
+export function isAdminMfaOptional(): boolean {
+  return process.env.ADMIN_MFA_OPTIONAL === "true";
+}
+
 // Frontend origin used to build invite / reset links. The token goes in the
 // URL fragment (#), which browsers never send to any server or in a Referer.
 const DEFAULT_APP_URL = "https://mortgage-advisor.yehuda-kahana.workers.dev";

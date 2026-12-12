@@ -35,6 +35,7 @@ openssl rand -hex 32   # use as JWT_SECRET
 | `ALLOWED_USERS` | Required while `USER_SYSTEM_ENABLED` is off: JSON map of username → bcrypt hash. Source for `migrate:users` |
 | `USER_SYSTEM_ENABLED` | Optional, `true` = users from MongoDB + admin screen (see "User system" below) |
 | `ADMIN_USERNAME` | Used only by `npm run seed:admin` |
+| `ADMIN_MFA_OPTIONAL` | Temporary: `true` lets the superadmin open the admin screen without 2FA. Unset it once 2FA is enrolled |
 | `APP_URL` | Optional frontend origin for invite/reset links (default: production client) |
 | `MONGO_URI` | Required |
 | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Required |

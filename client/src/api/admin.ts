@@ -53,7 +53,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = <T>(path: string, body?: unknown) =>
   call<T>(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body ?? {}) });
 
-export const getAdminStatus = () => call<{ mfaEnabled: boolean; mfaSession: boolean }>("/status");
+export const getAdminStatus = () => call<{ mfaEnabled: boolean; mfaSession: boolean; mfaOptional?: boolean }>("/status");
 export const startMfaSetup = () => post<{ secret: string; uri: string }>("/2fa/setup");
 export const enableMfa = (code: string) =>
   post<{ recoveryCodes: string[]; token: string }>("/2fa/enable", { code });

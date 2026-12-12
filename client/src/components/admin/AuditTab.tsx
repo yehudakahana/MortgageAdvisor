@@ -24,8 +24,21 @@ export default function AuditTab() {
   if (items.length === 0) return <p className="p-5 text-sm text-muted-foreground">{ADMIN_TEXT.auditEmpty}</p>;
 
   return (
-    <div className="space-y-3 p-5">
-      <Table>
+    <div className="space-y-3 p-5 max-sm:p-4">
+      <ul className="divide-y rounded-xl border md:hidden">
+        {items.map((e) => (
+          <li key={e.id} className="space-y-1 p-3 text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <span dir="ltr" className="truncate font-mono text-xs">{e.action}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{new Date(e.createdAt).toLocaleString("he-IL")}</span>
+            </div>
+            <div dir="ltr" className="truncate text-end text-xs text-muted-foreground">
+              {e.actor}{e.target ? ` → ${e.target}` : ""}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Table className="max-md:hidden">
         <TableHeader>
           <TableRow>
             <TableHead>{ADMIN_TEXT.auditTime}</TableHead>

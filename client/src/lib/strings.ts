@@ -72,7 +72,6 @@ export const CHAT_TEXT = {
   emptyTitleScoped: (name: string) => `מה לבדוק בתיק של ${name}?`,
   scopeFocused: "ממוקד בלקוח אחד",
   scopeAll: "כלל הלקוחות",
-  fallbackModelNote: "(מודל גיבוי)",
   send: "שליחה",
   stop: "עצירת התשובה",
   stopped: "התשובה נעצרה.",
@@ -177,7 +176,6 @@ export const DOCUMENTS_TEXT = {
   detailsSection: "פרטי המסמך",
   hideRawText: "הסתרת הטקסט המלא",
   showRawText: "הצגת הטקסט המלא מהמסמך",
-  extractedBy: "חולץ על ידי",
 };
 
 export const SETTINGS_TEXT = {

@@ -3,7 +3,6 @@ import { Loader2, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DOCUMENTS_TEXT } from "@/lib/strings";
 import type { Document, ExtractionStatus } from "../types/client";
-import LLMSourceNote from "./LLMSourceNote";
 
 interface Props {
   document: Document;
@@ -37,7 +36,6 @@ export default function DocumentStatus({ document: d, status, timedOut, reExtrac
           {failed ? DOCUMENTS_TEXT.extractionFailed : stuck ? DOCUMENTS_TEXT.extractionStillRunning : DOCUMENTS_TEXT.extractionSucceeded}
         </span>
       )}
-      {d.extractedData?.extractedBy && <LLMSourceNote source={d.extractedData.extractedBy} />}
       {children}
       {(failed || stuck) && (
         <button

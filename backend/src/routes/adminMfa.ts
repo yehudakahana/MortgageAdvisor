@@ -3,6 +3,7 @@ import { UserModel } from "../models/User";
 import { User } from "../types";
 import { ADMIN_MESSAGES, AUTH_MESSAGES } from "../constants/messages";
 import { getJwtSecret } from "../config/auth";
+import { isAdminMfaOptional } from "../config/features";
 import { generateTotpSecret, totpUri, verifyTotp } from "../services/totp";
 import { generateRecoveryCodes } from "../services/recoveryCodes";
 import { signUserToken } from "../services/sessionToken";
@@ -16,7 +17,11 @@ const router = Router();
 // GET /api/admin/status — what the admin screen should show.
 router.get("/status", async (req, res) => {
   const user = await UserModel.findOne({ username: req.user?.username }).lean<User>();
-  res.json({ mfaEnabled: !!user?.totpSecret, mfaSession: req.user?.mfa === true });
+  res.json({
+    mfaEnabled: !!user?.totpSecret,
+    mfaSession: req.user?.mfa === true,
+    mfaOptional: isAdminMfaOptional(),
+  });
 });
 
 // POST /api/admin/2fa/setup — starts enrollment, returns the secret to add to

@@ -51,6 +51,17 @@ describe("admin access control", () => {
     expect(noMfa.body.code).toBe("mfa_required");
   });
 
+  it("ADMIN_MFA_OPTIONAL=true lets a superadmin in without 2FA, members still get 403", async () => {
+    await seedUser({ username: "advisor2" });
+    process.env.ADMIN_MFA_OPTIONAL = "true";
+    try {
+      expect((await request(app).get("/api/admin/users").set(bearer(await tokenFor("boss")))).status).toBe(200);
+      expect((await request(app).get("/api/admin/users").set(bearer(await tokenFor("advisor2")))).status).toBe(403);
+    } finally {
+      delete process.env.ADMIN_MFA_OPTIONAL;
+    }
+  });
+
   it("does not exist while the user system is off", async () => {
     restoreFlag();
     try {

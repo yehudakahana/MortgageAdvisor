@@ -342,6 +342,7 @@ export const ADMIN_TEXT = {
   loadFailed: "הטעינה נכשלה",
   tabUsers: "משתמשים",
   tabAudit: "יומן פעולות",
+  tabMfa: "אימות דו-שלבי",
   // 2FA
   mfaTitle: "הפעלת אימות דו-שלבי",
   mfaIntro: "כלי הניהול זמינים רק אחרי אימות דו-שלבי. הוסיפו את המפתח לאפליקציית אימות (Google Authenticator, Authy וכדומה) והזינו את הקוד שמופיע בה.",

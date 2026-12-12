@@ -12,8 +12,14 @@ interface AdminSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type Tab = "users" | "audit";
-type Status = { mfaEnabled: boolean; mfaSession: boolean };
+type Tab = "users" | "audit" | "mfa";
+type Status = { mfaEnabled: boolean; mfaSession: boolean; mfaOptional?: boolean };
+
+const TAB_LABEL: Record<Tab, string> = {
+  users: ADMIN_TEXT.tabUsers,
+  audit: ADMIN_TEXT.tabAudit,
+  mfa: ADMIN_TEXT.tabMfa,
+};
 
 // Superadmin user management, rendered conditionally like SettingsSheet (no
 // router). Until this session has passed 2FA, only enrollment is shown.
@@ -34,17 +40,20 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
   function body() {
     if (error) return <p className="p-5 text-sm text-destructive" role="alert">{ADMIN_TEXT.loadFailed}</p>;
     if (!status) return <p className="p-5 text-sm text-muted-foreground">{ADMIN_TEXT.loading}</p>;
-    if (!status.mfaSession) {
+    // ADMIN_MFA_OPTIONAL on the server: the screen opens without 2FA, and
+    // enrollment stays reachable from its own tab until 2FA is on.
+    if (!status.mfaSession && !status.mfaOptional) {
       return status.mfaEnabled ? (
         <p className="p-5 text-sm">{ADMIN_TEXT.mfaReloginNeeded}</p>
       ) : (
         <TwoFactorSetup onEnabled={loadStatus} />
       );
     }
+    const tabs: Tab[] = status.mfaEnabled ? ["users", "audit"] : ["users", "audit", "mfa"];
     return (
       <>
         <div role="tablist" aria-label={ADMIN_TEXT.title} className="flex gap-1 px-5">
-          {(["users", "audit"] as const).map((id) => (
+          {tabs.map((id) => (
             <button
               key={id}
               role="tab"
@@ -56,11 +65,15 @@ export default function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
                 tab === id ? "border-b-2 border-brand text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {id === "users" ? ADMIN_TEXT.tabUsers : ADMIN_TEXT.tabAudit}
+              {TAB_LABEL[id]}
             </button>
           ))}
         </div>
-        <div className="flex-1 overflow-y-auto border-t">{tab === "users" ? <UsersTab /> : <AuditTab />}</div>
+        <div className="flex-1 overflow-y-auto border-t">
+          {tab === "users" && <UsersTab />}
+          {tab === "audit" && <AuditTab />}
+          {tab === "mfa" && <TwoFactorSetup onEnabled={loadStatus} />}
+        </div>
       </>
     );
   }

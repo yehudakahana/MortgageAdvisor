@@ -7,15 +7,15 @@ interface HelpDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// Help & contact modal for the login page, where there is no header to
-// host a drawer button.
+// Help on the login page (no header there to host the drawer). Full-screen on
+// phones, a centered panel elsewhere.
 export default function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-md">
-        <DialogTitle className="text-right">{HELP_TEXT.title}</DialogTitle>
-        <DialogDescription className="text-right">{HELP_TEXT.description}</DialogDescription>
-        <div className="mt-4 overflow-y-auto">
+      <DialogContent className="max-w-lg max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:border-0 max-sm:p-5">
+        <DialogTitle className="pe-10">{HELP_TEXT.title}</DialogTitle>
+        <DialogDescription className="mt-0.5 text-sm">{HELP_TEXT.description}</DialogDescription>
+        <div className="-mx-1 mt-5 overflow-y-auto px-1 pb-1">
           <HelpContent />
         </div>
       </DialogContent>

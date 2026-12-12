@@ -1,4 +1,4 @@
-// Which LLM actually produced a result — including when the fallback provider
+// Which LLM actually produced a result - including when the fallback provider
 // served it. Persisted on extractions and returned on chat replies so the UI
 // can show the model in use.
 export interface LLMSource {
@@ -61,7 +61,7 @@ export interface GuestQuota {
 }
 
 // Temporary demo account. Existence in this collection is what keeps a guest
-// JWT valid — cleanup deletes the record and the token dies with it.
+// JWT valid - cleanup deletes the record and the token dies with it.
 export interface GuestUser {
   id: string; // guest_<uuid>
   deviceId?: string; // stable per-browser id, used to resume the account
@@ -74,6 +74,11 @@ export interface GuestUser {
   usage: {
     chat: GuestQuota;
     reExtract: GuestQuota;
+    // Lifetime upload counter. Counting the current documents is not enough:
+    // a guest could delete and re-upload forever, and each upload triggers a
+    // paid extraction.
+    upload: GuestQuota;
+    validation: GuestQuota;
   };
 }
 

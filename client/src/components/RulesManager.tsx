@@ -61,7 +61,7 @@ export default function RulesManager({ category, copy }: Props) {
           <p
             role="status"
             className={`mt-2 flex items-center gap-1.5 text-xs ${
-              addFeedback.ok ? "text-emerald-600" : "text-destructive"
+              addFeedback.ok ? "text-success" : "text-destructive"
             }`}
           >
             {addFeedback.ok ? (

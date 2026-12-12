@@ -26,7 +26,7 @@ Run these first. If any fails, report and stop:
 
 ## Phase 1 — Review
 
-Run the `cr` skill's review logic against `git diff main...HEAD` **plus** any
+Run the `cr` skill's review logic against `git diff origin/main...HEAD` (run `git fetch origin main` first) **plus** any
 uncommitted working-tree changes. Do not print the full review yet — hold the
 issue list for Phase 2.
 
@@ -68,13 +68,18 @@ subject ≤72 chars, correct type + scope, never stage `.env`, `node_modules/`,
 
 ## Phase 6 — PR
 
+  Use `gh api` (REST) only. `gh pr create/view/edit` rely on GraphQL, which is
+  blocked in cloud sessions. `R=repos/yehudakahana/MortgageAdvisor`.
   - If `gh` is not installed (`gh not found`), skip the API calls: print the
-    compare URL `https://github.com/yehudakahana/MortageAdvisor/compare/<branch>?expand=1`
+    compare URL `https://github.com/yehudakahana/MortgageAdvisor/compare/<branch>?expand=1`
     and the full PR body in the report so it can be pasted into the browser.
     Report the PR as "not created" — do not treat this as a failure of the branch.
-  - If a PR already exists for this branch (`gh pr view --json number,url`), do not
-    create a new one — update its body instead with `gh pr edit --body`.
-  - Otherwise `gh pr create --base main`.
+  - Write the body to a temp file, then check for an open PR on this branch:
+    `gh api "$R/pulls?head=yehudakahana:<branch>&state=open" --jq '.[0] | {number, html_url}'`
+  - If `number` is not null, do not create a new one — update its body:
+    `gh api -X PATCH $R/pulls/<number> -F body=@<file>`.
+  - If `number` is null, create it:
+    `gh api $R/pulls -f base=main -f head=<branch> -f title='<title>' -F body=@<file>`.
   - **Title:** same style as the commit subject (English, conventional).
   - **Body:** short, in the shape the user asks for every time — one line per change:
 
@@ -116,6 +121,6 @@ Print exactly this, nothing more:
 
 - Never merge to `main`. Opening the PR is where this skill stops.
 - Never `--force` push.
-- If the branch has conflicts with `main`, rebase onto `origin/main` before
+- If the branch has conflicts with `main`, merge `origin/main` before
   Phase 5, resolve them, and say so in the report.
 - Do not narrate between phases. One report at the end.

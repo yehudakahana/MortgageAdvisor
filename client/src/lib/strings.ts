@@ -1,7 +1,7 @@
 // Single source of truth for user-facing UI text (Hebrew only, per project
 // rules). Document-type labels stay in types/client.ts (DOC_TYPE_LABELS) and
 // extraction-field labels in lib/documentFields.ts. The real chat greetings
-// come from the backend (/api/chat/reset) — only the offline fallback is here.
+// come from the backend (/api/chat/reset) - only the offline fallback is here.
 
 export const COMMON_TEXT = {
   close: "סגור",
@@ -16,6 +16,11 @@ export const APP_TEXT = {
   initial: "ק",
   logout: "התנתקות",
   openClientsPanel: "פתח רשימת לקוחות",
+  search: "חיפוש",
+  themeToDark: "מעבר למצב כהה",
+  themeToLight: "מעבר למצב בהיר",
+  signedInAs: (name: string) => `מחובר: ${name}`,
+  moreActions: "עוד פעולות",
 };
 
 export const LOGIN_TEXT = {
@@ -26,6 +31,10 @@ export const LOGIN_TEXT = {
   submitting: "מתחבר...",
   missingFields: "יש להזין שם משתמש וסיסמה.",
   badCredentials: "שם משתמש או סיסמה שגויים.",
+  showPassword: "הצגת סיסמה",
+  hidePassword: "הסתרת סיסמה",
+  capsLockOn: "Caps Lock פעיל",
+  sessionExpired: "פג תוקף ההתחברות. יש להתחבר מחדש.",
 };
 
 export const GUEST_TEXT = {
@@ -52,17 +61,59 @@ export const CHAT_TEXT = {
   assistantInitial: "ק",
   userName: "אתה",
   userInitial: "א",
-  scopeTip: "טיפ: אפשר לשנות את מצב השיחה בכל שלב בבורר שלמעלה — לקוח ממוקד או כלל הלקוחות.",
   newConversation: "שיחה חדשה",
   inputPlaceholder: "שאל את קאיה משהו...",
-  fallbackGreeting: "שלום! במה אוכל לעזור?",
+  fallbackGreeting: "היי, אני קאיה. אפשר לשאול כל שאלה על התיקים.",
   networkError: "בעיה בחיבור לשרת. בדקו את החיבור ונסו שוב.",
   replyError: "קאיה לא הצליחה לענות כרגע. נסו שוב בעוד רגע.",
-  scopeLabel: "מצב שיחה",
+  scopeLabel: "שיחה על",
+  thinking: "קאיה מכינה תשובה...",
+  emptyTitleGlobal: "מה לבדוק בתיקים?",
+  emptyTitleScoped: (name: string) => `מה לבדוק בתיק של ${name}?`,
   scopeFocused: "ממוקד בלקוח אחד",
   scopeAll: "כלל הלקוחות",
-  
   fallbackModelNote: "(מודל גיבוי)",
+  send: "שליחה",
+  stop: "עצירת התשובה",
+  stopped: "התשובה נעצרה.",
+  copy: "העתקת התשובה",
+  copied: "התשובה הועתקה",
+  copyFailed: "ההעתקה נכשלה",
+  retry: "נסו שוב",
+  jumpToLatest: "מעבר להודעה האחרונה",
+  messagesLabel: "השיחה עם קאיה",
+  composerHint: "Enter לשליחה · Shift+Enter לשורה חדשה · Ctrl+K לחיפוש",
+  suggestionsTitle: "שאלות נפוצות",
+  // Starter questions shown on an empty conversation (vercel/chatbot-style
+  // suggested actions). Scoped = one client in focus; global = all clients.
+  suggestionsScoped: [
+    "תסכמי לי את המסמכים בתיק",
+    "מה השכר נטו הממוצע לפי התלושים?",
+    "אילו מסמכים חסרים בתיק?",
+    "יש משהו חריג בדפי החשבון?",
+  ],
+  suggestionsGlobal: [
+    "לאילו לקוחות חסרים תלושי שכר?",
+    "למי מהלקוחות השכר נטו הכי גבוה?",
+    "אילו תיקים מוכנים להגשה לבנק?",
+  ],
+};
+
+// Ctrl/Cmd+K command palette (cmdk-style): jump to a client or run an action.
+export const PALETTE_TEXT = {
+  open: "חיפוש ופקודות",
+  shortcut: "Ctrl K",
+  placeholder: "חפשו לקוח או פעולה...",
+  empty: "לא נמצאו תוצאות.",
+  clientsGroup: "לקוחות",
+  actionsGroup: "פעולות",
+  chatWith: (name: string) => `שיחה על ${name}`,
+  globalChat: "שיחה על כלל הלקוחות",
+  newConversation: "שיחה חדשה",
+  openSettings: "הגדרות וכללים",
+  openHelp: "עזרה ויצירת קשר",
+  logout: "התנתקות",
+  hint: "↑↓ לניווט · Enter לבחירה · Esc לסגירה",
 };
 
 export const CLIENTS_TEXT = {
@@ -98,9 +149,12 @@ export const DOCUMENTS_TEXT = {
   uploadTitle: "העלאת מסמכים",
   uploading: "מעלה...",
   uploadingProgress: (current: number, total: number) => `מעלה קובץ ${current} מתוך ${total}...`,
-  choosePdf: "בחרו קבצי PDF להעלאה...",
-  uploadFailed: "העלאה נכשלה. PDF בלבד, מקסימום 10 מגה.",
-  networkError: "שגיאת תקשורת — נסו שוב",
+  choosePdf: "גררו קבצים לכאן או לחצו לבחירה (PDF או תמונה)",
+  dropHere: "שחררו כאן כדי להעלות",
+  uploadFailed: "העלאה נכשלה. PDF או תמונה, מקסימום 10 מגה.",
+  chatAboutClient: "שיחה על הלקוח",
+  editClient: "עריכת פרטים",
+  networkError: "שגיאת תקשורת. נסו שוב",
   uploadSummaryTitle: "סיכום העלאה",
   uploadSummarySubtitle: (ok: number, total: number) => `${ok} מתוך ${total} קבצים הועלו בהצלחה`,
   uploadSucceededSection: "הועלו בהצלחה",
@@ -111,13 +165,13 @@ export const DOCUMENTS_TEXT = {
   deleteDocument: "מחק מסמך",
   retryExtraction: "נסה שוב",
   extracting: "מחלץ נתונים מהמסמך...",
-  extractionStillRunning: "חילוץ המסמך עדיין רץ — אפשר לנסות שוב עם כפתור החילוץ מחדש.",
+  extractionStillRunning: "החילוץ לוקח יותר מהרגיל",
   extractionSucceeded: "המסמך חולץ בהצלחה",
   extractionFailed: "חילוץ המסמך נכשל",
   showErrorMessage: "הצג את הודעת השגיאה",
   popupBlocked: "הדפדפן חסם את פתיחת הקובץ. אפשרו חלונות קופצים ונסו שוב.",
   openFailed: "לא ניתן לפתוח את הקובץ. ייתכן שהוא לא נשמר במערכת.",
-  downloadStarted: "ההורדה החלה — בדקו את הורדות הדפדפן.",
+  downloadStarted: "ההורדה התחילה. הקובץ יופיע בהורדות של הדפדפן.",
   downloadFailed: "לא ניתן להוריד את הקובץ. ייתכן שהוא לא נשמר במערכת.",
   noExtractedData: "אין נתונים שחולצו מהמסמך.",
   detailsSection: "פרטי המסמך",
@@ -170,7 +224,7 @@ export const VALIDATION_TEXT = {
   skipped: "לא הוגדרו כללי בדיקת מסמכים. הוסיפו כלל בהגדרות כדי להפעיל בדיקה.",
   empty: "אין תוצאות.",
   failed: "בדיקת המסמכים נכשלה. נסו שוב.",
-  disclaimer: "בדיקת עזר — יש לאמת מול המסמכים עצמם.",
+  disclaimer: "זו בדיקת עזר. כדאי לאמת מול המסמכים עצמם.",
   evidenceLabel: "נמצא:",
   statusPass: "תקין",
   statusFail: "בעיה",
@@ -186,7 +240,20 @@ export const UPLOAD_FLOW_TEXT = {
   uploadsFailedTitle: "חלק מהמסמכים נכשלו בהעלאה",
   reportHeading: "דוח בדיקת מסמכים",
   noRules: "לא הוגדרו כללי בדיקת מסמכים.",
-  validationError: "בדיקת הכללים נכשלה. אפשר להריץ שוב מההגדרות.",
+  validationError: "בדיקת הכללים נכשלה. אפשר להריץ שוב מכפתור בדיקת המסמכים.",
+  validationOnlyTitle: "דוח בדיקת מסמכים",
+  validationOnlySubtitle: "הבדיקה רצה על המסמכים שכבר חולצו בתיק",
+};
+
+export const CLIENT_EDIT_TEXT = {
+  title: "עריכת פרטי לקוח",
+  description: "קאיה רואה את ההערות כשהיא עונה על הלקוח הזה.",
+  notesLabel: "הערות",
+  notesPlaceholder: "לדוגמה: עצמאי, מבקש מסלול קל\"צ, הון עצמי 400 אלף",
+  save: "שמירה",
+  saving: "שומר...",
+  saved: "פרטי הלקוח עודכנו",
+  failed: "עדכון פרטי הלקוח נכשל.",
 };
 
 export const ERROR_BOUNDARY_TEXT = {
@@ -197,24 +264,41 @@ export const ERROR_BOUNDARY_TEXT = {
 
 export const HELP_TEXT = {
   open: "עזרה ויצירת קשר",
-  title: "עזרה ויצירת קשר",
-  description: "מדריכים קצרים לשימוש במערכת, ודרכים ליצור קשר.",
-  guidesHeading: "מדריכי שימוש",
+  title: "עזרה",
+  description: "מדריכים קצרים, קיצורי מקלדת ודרכים ליצור קשר.",
+  introTitle: "חדשים במערכת?",
+  introText: "כדאי להתחיל מהסיור. הוא לוקח שתי דקות ועובר על כל המסך.",
+  guidesHeading: "מדריכים",
   noGuides: "המדריכים יעלו בקרוב.",
   contactHeading: "יצירת קשר",
-  back: "חזרה למדריכים",
-  prev: "התמונה הקודמת",
-  next: "התמונה הבאה",
+  shortcutsHeading: "קיצורי מקלדת",
+  back: "חזרה",
+  prev: "הקודם",
+  next: "הבא",
+  finish: "סיום",
   counter: (current: number, total: number) => `${current} מתוך ${total}`,
   imageAlt: (title: string, n: number) => `${title}, שלב ${n}`,
-  stepsCount: (n: number) => `${n} שלבים`,
+  stepsCount: (n: number) => `${n} צעדים`,
+  readMinutes: (n: number) => `קריאה של ${n === 1 ? "דקה" : `${n} דקות`}`,
+  documentMeta: "עמוד אחד · להורדה",
+  download: "הורדה",
+  goToStep: (n: number) => `מעבר לצעד ${n}`,
   loginHowItWorks: "איך זה עובד?",
   loginContact: "יצירת קשר",
 };
 
+// Keyboard shortcuts listed in the help area. Keys render as keycaps (LTR).
+export const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ["Ctrl", "K"], label: "חיפוש לקוח או פעולה" },
+  { keys: ["Enter"], label: "שליחת הודעה" },
+  { keys: ["Shift", "Enter"], label: "שורה חדשה בהודעה" },
+  { keys: ["Esc"], label: "סגירת חלון" },
+];
+
 export const CONTACT_TEXT = {
   name: "יהודה כהנא",
   role: "פיתוח ותמיכה · kay.ai",
+  pitch: "יש שאלה, תקלה או רעיון? אפשר לפנות אליי ישירות.",
   initials: "יכ",
   call: "התקשרות",
   whatsapp: "וואטסאפ",

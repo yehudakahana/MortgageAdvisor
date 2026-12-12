@@ -3,7 +3,7 @@ import { GuestUser } from "../types";
 
 // One rolling-window counter (chat messages, document re-extractions). Stored
 // on the guest record rather than in memory so signing out and re-entering
-// guest mode resumes the same counters — and so a redeploy doesn't reset them.
+// guest mode resumes the same counters - and so a redeploy doesn't reset them.
 const QuotaSchema = new Schema(
   {
     count: { type: Number, default: 0 },
@@ -36,6 +36,8 @@ const GuestUserSchema = new Schema<GuestUser>(
     usage: {
       chat: { type: QuotaSchema, default: () => ({}) },
       reExtract: { type: QuotaSchema, default: () => ({}) },
+      upload: { type: QuotaSchema, default: () => ({}) },
+      validation: { type: QuotaSchema, default: () => ({}) },
     },
   },
   { versionKey: false }

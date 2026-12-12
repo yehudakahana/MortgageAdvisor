@@ -15,7 +15,9 @@ declare global {
   }
 }
 
-// All middleware here is a no-op for regular users — guests only.
+// All middleware here is a no-op for regular users (guests only).
+
+export const GUEST_QUOTA_EXHAUSTED = "guest_quota_exhausted";
 
 // Spends one unit of a persisted quota, or rejects with `message`. Persisted
 // (not in-memory) so the limit cannot be reset by signing out and re-entering
@@ -29,7 +31,9 @@ function consumeQuota(quota: GuestQuotaName, max: number, message: string) {
       const result = await consumeGuestQuota(req.user.id, quota, max);
       if (!result.allowed) {
         res.set("Retry-After", String(result.resetInMinutes * 60));
-        res.status(429).json({ error: message });
+        // `code` lets the client tell "demo quota used up" from a transient
+        // rate limit (also a 429) without parsing the Hebrew message.
+        res.status(429).json({ error: message, code: GUEST_QUOTA_EXHAUSTED });
         return;
       }
       req.guestRemaining = result.remaining;
@@ -41,7 +45,7 @@ function consumeQuota(quota: GuestQuotaName, max: number, message: string) {
   };
 }
 
-// Chat message cap, PER GUEST (not per IP — several guests can share a NAT,
+// Chat message cap, PER GUEST (not per IP - several guests can share a NAT,
 // and one guest could rotate IPs). The window matches the account TTL, so this
 // is effectively the account's lifetime message budget.
 export const guestChatCap = consumeQuota(
@@ -51,12 +55,29 @@ export const guestChatCap = consumeQuota(
 );
 
 // Re-extraction runs a full document extraction through the LLM, so it needs
-// its own cap — otherwise a guest could replay it on the sample document
+// its own cap - otherwise a guest could replay it on the sample document
 // indefinitely and bypass every other spending limit.
 export const guestReExtractCap = consumeQuota(
   "reExtract",
   GUEST_LIMITS.reExtractsPerWindow,
   GUEST_MESSAGES.reExtractCapReached
+);
+
+// Document validation runs Claude over the whole client file - capped like
+// re-extraction. The route refunds the unit when no rules exist (no LLM call).
+export const guestValidationCap = consumeQuota(
+  "validation",
+  GUEST_LIMITS.validationsPerWindow,
+  GUEST_MESSAGES.validationCapReached
+);
+
+// Lifetime upload counter, spent per accepted file. The document count check
+// in guestUploadCap alone can be reset by deleting files; this one cannot.
+// The upload handler refunds the unit when the upload itself fails.
+export const guestUploadQuota = consumeQuota(
+  "upload",
+  GUEST_LIMITS.uploads,
+  GUEST_MESSAGES.uploadCapReached
 );
 
 // Input cap: keep guest prompts (and therefore input tokens) small. Runs
@@ -101,7 +122,7 @@ export async function guestClientCap(
 
 // Upload caps: max file size and max total uploads. Runs AFTER multer so
 // req.file.size reflects the real buffer. Cloned sample documents (samples/*
-// keys) don't count against the quota — only the guest's own uploads do.
+// keys) don't count against the quota - only the guest's own uploads do.
 export async function guestUploadCap(
   req: Request,
   res: Response,

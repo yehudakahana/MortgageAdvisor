@@ -1,0 +1,120 @@
+/*
+ * Landing page motion: entrance, scroll and hover effects. The app itself keeps
+ * state-only motion (CLAUDE.md); this page is the one exception. Every
+ * decorative animation sits behind prefers-reduced-motion: no-preference, and
+ * nothing starts hidden unless an animation or JS is there to reveal it.
+ */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Header: see-through at the top, a solid bar once the page scrolls. */
+.site-header {
+  backdrop-filter: blur(14px);
+  background-color: hsl(var(--background) / 0.82);
+}
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    background-color: transparent;
+    border-color: transparent;
+    animation: header-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 96px;
+  }
+}
+@keyframes header-solid {
+  to { background-color: hsl(var(--background) / 0.82); border-color: hsl(var(--border)); }
+}
+
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.3rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.35s var(--ease-out);
+}
+.nav-link:hover::after { transform: scaleX(1); }
+
+/* Hero: a dot grid that fades out toward the edges. */
+.hero-grid {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 20%, transparent 75%);
+}
+.line { display: block; overflow: hidden; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+.word { display: inline-block; }
+.hero-stage { perspective: 1600px; }
+
+/* Buttons: a light sweep, an arrow that leans forward (left in RTL), and a
+   magnetic pull toward the pointer (set by magnetic.ts). */
+.btn-shine { isolation: isolate; }
+.btn-arrow { transition: transform 0.35s var(--ease-out); }
+a:hover > .btn-arrow { transform: translateX(-4px); }
+[data-magnetic] {
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition: transform 0.35s var(--ease-out), background-color 0.2s ease;
+}
+[data-magnetic]:active { transform: translate(var(--mx, 0px), var(--my, 0px)) scale(0.97); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: fade-up 0.9s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  .word { animation: word-up 1s var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 90ms); }
+  .hero-rise { animation: rise 1.4s var(--ease-out) 450ms both; }
+  .rotator-list { animation: rotate-words 10s var(--ease-out) 1.8s infinite; }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: hsl(var(--brand));
+    animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, hsl(0 0% 100% / 0.2) 50%, transparent 65%);
+    transform: translateX(110%);
+    animation: shine 5s var(--ease-out) 2.2s infinite;
+  }
+
+  /* Scroll reveals (reveal.ts adds .motion-ready and data-shown). */
+  .motion-ready [data-reveal] { transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--i, 0) * 100ms); }
+  .motion-ready [data-reveal]:not([data-shown]) { opacity: 0; transform: translateY(28px); }
+
+  /* Icons draw themselves once their block is revealed (shapes use pathLength=1). */
+  .motion-ready [data-reveal] .draw > * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .motion-ready [data-shown] .draw > * { animation: draw 1.4s var(--ease-out) forwards; animation-delay: calc(300ms + var(--i, 0) * 100ms); }
+  .motion-ready [data-reveal] .lock-shackle { transform: translateY(-3px); transition: transform 0.6s var(--ease-out) 1.1s; }
+  .motion-ready [data-shown] .lock-shackle { transform: none; }
+}
+
+/* The product shot leans back and straightens as the page scrolls. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-tilt { transform-origin: 50% 0%; animation: tilt-flat linear both; animation-timeline: scroll(); animation-range: 0 55vh; }
+    .steps-progress { animation: grow-x linear both; animation-timeline: view(); animation-range: cover 30% cover 55%; }
+  }
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes word-up { from { transform: translateY(115%); } }
+@keyframes rise { from { transform: translateY(56px) scale(0.96); } }
+@keyframes tilt-flat { from { transform: rotateX(14deg) scale(0.94); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes shine { 0% { transform: translateX(110%); } 35%, 100% { transform: translateX(-110%); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes rotate-words {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-20%); }
+  50%, 70% { transform: translateY(-40%); }
+  75%, 95% { transform: translateY(-60%); }
+  100% { transform: translateY(-80%); }
+}

@@ -9,7 +9,8 @@ Welcome, Claude! You are an autonomous senior developer and AI engineer working 
 ##  System Architecture & Stack
 
 - **Backend:** Node.js / TypeScript (Express)
-- **Frontend / Client UI:** React/Vite with **Tailwind CSS v3** + **shadcn/ui** component library. All new UI must use shadcn components from `src/components/ui/` and Tailwind utility classes. No custom CSS outside of `index.css` (which holds only Tailwind directives and CSS variable tokens).
+- **Frontend / Client UI:** React/Vite with **Tailwind CSS v3** + **shadcn/ui** component library. All new UI must use shadcn components from `src/components/ui/` and Tailwind utility classes. No custom CSS outside of `index.css` (which holds only Tailwind directives and CSS variable tokens); the one exception is the landing page's motion in `src/landing/styles/`.
+- **Two pages:** the public landing page is `/` (static `client/index.html`, sections in `client/landing/*.html` inlined at build by `client/vite/htmlIncludes.ts`, JS in `src/landing/`); the React app is `/app/` (`client/app/index.html`). Landing "try it" links open `/app/?guest=1`, which starts guest mode.
 - **UI Path Alias:** The client uses `@/` as an alias for `src/` (e.g. `import { Button } from "@/components/ui/button"`).
 - **Database:** **MongoDB Atlas** accessed via the **Mongoose** ODM. Schemas/models live in `backend/src/models/` (e.g. `Client.ts`); the connection is initialized once at startup by `backend/src/config/db.ts` (`connectDB()`) using `process.env.MONGO_URI`. The legacy local `db.json` + `dbService.ts` layer has been retired.
 - **File Storage:** Private **Cloudflare R2** bucket for uploaded documents (Paystubs, Bank Statements), accessed via `backend/src/services/storageService.ts` (client in `backend/src/config/r2.ts`). Files are viewed only through short-lived signed URLs (15 min) after an ownership check.
@@ -57,6 +58,20 @@ To prevent excessive API spending during development via Claude Code, you **MUST
 Let's build something amazing! Whenever you are ready to write code,  Before starting any task, read ONLY the files directly relevant to that task.
 
 6. **Language Separation:** All user-facing text, messages, and UI labels must be written in Hebrew. All code naming (variables, functions, classes, file names, API routes, comments in code) must be in English only.
+
+## UI Design Rules (modern-minimal)
+
+The client follows one design system. Keep new UI inside it:
+
+- **Colors come from tokens only** (`client/src/index.css`): `background`, `card`, `foreground`, `muted(-foreground)`, `border`, `primary` (near-black ink, primary actions), `brand` / `brand-soft` (Kaya's teal — selection, focus, key figures only), `success`, `warning`, `destructive`. Never hardcode `indigo-*`/`emerald-*` etc. — that breaks dark mode.
+- **No gradients, glows, colored shadows, emoji icons, uppercase tracked labels.** Hierarchy comes from size and color, weights 400/500 (600 rarely).
+- **Icons:** lucide, 16–18px, `strokeWidth={1.5}`, colored by their text role.
+- **Motion explains state only** (hover color, press scale, menu fades). No looping/pulsing decoration, no `transition-all`; reduced-motion is respected globally.
+- **Spacing on the 4px grid**; radii nest (controls 8–10, cards 12–16, dialogs 16+).
+- **Category color = a small dot**, not a filled badge. Success is quiet; only problems draw the eye.
+- Dialogs/menus use the Radix primitives in `components/ui/` (focus trap, Esc, return focus). Hebrew text still lives only in `lib/strings.ts`.
+- **Landing page exception:** the marketing page may use decorative entrance, scroll and looping motion, always behind `prefers-reduced-motion: no-preference` and never hiding content when JS is off. Its Hebrew copy lives in the `client/landing/*.html` partials so search engines read it without JS. Keep it short and human. Everything else in the rules above still applies to it (tokens, icons, no glows).
+- **Help screenshots are generated, not hand-made:** after any visible UI change run `npm run guides` (scripts/guides/) to refresh `client/public/guides/` (desktop tour, phone tour in `tour/m/`, overview) and the landing hero shots in `client/public/landing/`. Tour captions live in `client/src/lib/guides.ts`; the step order must match `scripts/guides/tour.mjs` and `tourMobile.mjs`.
 
 ## Commands
 See [`.claude/commands/`](./commands/) for all slash commands.

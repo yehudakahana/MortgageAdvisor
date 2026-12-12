@@ -1,10 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
-  content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+  // hover: styles only on devices that can hover - no "stuck" hover after a
+  // tap on phones.
+  future: { hoverOnlyWhenSupported: true },
+  content: ["./index.html", "./app/index.html", "./landing/**/*.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        // Self-hosted (CSP font-src 'self'); system fallbacks keep metrics close.
+        sans: ['"Heebo Variable"', "system-ui", "-apple-system", '"Segoe UI"', "Arial", "sans-serif"],
+      },
       colors: {
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          soft: "hsl(var(--brand-soft))",
+        },
+        success: "hsl(var(--success))",
+        warning: "hsl(var(--warning))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

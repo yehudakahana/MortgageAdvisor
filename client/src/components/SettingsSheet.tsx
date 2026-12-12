@@ -30,7 +30,7 @@ export default function SettingsSheet({ open, onOpenChange }: SettingsSheetProps
             <SheetDescription className="sr-only">{SETTINGS_TEXT.description}</SheetDescription>
           </div>
 
-          <div role="tablist" aria-label={SETTINGS_TEXT.title} className="flex gap-1 px-5">
+          <div role="tablist" aria-label={SETTINGS_TEXT.title} className="mx-5 mb-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
             {TABS.map(({ id, label }) => {
               const active = tab === id;
               return (
@@ -41,10 +41,8 @@ export default function SettingsSheet({ open, onOpenChange }: SettingsSheetProps
                   aria-selected={active}
                   onClick={() => setTab(id)}
                   className={cn(
-                    "rounded-t-md px-3 py-2 text-sm font-medium transition-colors max-md:py-2.5",
-                    active
-                      ? "border-b-2 border-indigo-600 text-indigo-700"
-                      : "text-muted-foreground hover:text-foreground"
+                    "h-8 rounded-md text-sm transition-colors max-md:h-10",
+                    active ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {label}
@@ -56,6 +54,7 @@ export default function SettingsSheet({ open, onOpenChange }: SettingsSheetProps
           <div className="flex-1 overflow-hidden border-t">
             {tab === "chat" ? (
               <RulesManager
+                key="chat"
                 category="chat"
                 copy={{
                   description: SETTINGS_TEXT.description,
@@ -65,7 +64,11 @@ export default function SettingsSheet({ open, onOpenChange }: SettingsSheetProps
                 }}
               />
             ) : (
-              <RulesManager category="document_validation" copy={VALIDATION_RULES_TEXT} />
+              <RulesManager
+                key="document_validation"
+                category="document_validation"
+                copy={VALIDATION_RULES_TEXT}
+              />
             )}
           </div>
         </div>

@@ -31,7 +31,7 @@ export default function GuestWelcomeDialog() {
         <ul className="space-y-2.5 my-2">
           {limits.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-2.5 text-sm">
-              <Icon className="w-4 h-4 text-indigo-700 flex-shrink-0" />
+              <Icon strokeWidth={1.5} className="w-4 h-4 shrink-0 text-muted-foreground" />
               <span>{text}</span>
             </li>
           ))}

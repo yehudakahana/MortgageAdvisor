@@ -13,6 +13,15 @@ export const AUTH_MESSAGES = {
   invalidOrExpiredToken: "אסימון ההזדהות אינו תקין או שפג תוקפו",
 };
 
+// Generic API-level responses (unknown route, malformed JSON, rate limit).
+export const API_MESSAGES = {
+  notFound: "הנתיב המבוקש לא נמצא",
+  malformedJson: "גוף הבקשה אינו JSON תקין",
+  payloadTooLarge: "הבקשה גדולה מדי",
+  internalError: "אירעה שגיאה בשרת, נסו שוב",
+  tooManyRequests: "יותר מדי בקשות בזמן קצר, המתינו דקה ונסו שוב",
+};
+
 export const CLIENT_MESSAGES = {
   listFailed: "טעינת הלקוחות נכשלה",
   fetchFailed: "טעינת נתוני הלקוח נכשלה",
@@ -25,6 +34,7 @@ export const CLIENT_MESSAGES = {
   createFailed: "יצירת הלקוח נכשלה",
   updateFailed: "עדכון הלקוח נכשל",
   deleteFailed: "מחיקת הלקוח נכשלה",
+  fieldTooLong: "אחד משדות הלקוח ארוך מדי",
 };
 
 export const DOCUMENT_MESSAGES = {
@@ -57,19 +67,22 @@ export const SETTINGS_MESSAGES = {
 
 export const GUEST_MESSAGES = {
   creationFailed: "יצירת חשבון אורח נכשלה, נסו שוב",
-  // Shown when a limit check itself fails (DB error) — not when a limit is hit.
+  // Shown when a limit check itself fails (DB error) - not when a limit is hit.
   limitCheckFailed: "בדיקת מגבלות מצב האורח נכשלה, נסו שוב",
   tooManyGuestAccounts: "נוצרו יותר מדי חשבונות אורח מכתובת זו, נסו שוב מחר",
   clientCapReached: "במצב אורח ניתן ליצור עד 2 לקוחות נוספים",
   uploadCapReached: "במצב אורח ניתן להעלות עד 5 קבצים",
   fileTooLarge: "במצב אורח גודל קובץ מוגבל ל-5MB",
   // The quota window matches the account TTL, so these are the demo's totals,
-  // not a countdown: a guest who exhausts them has no renewal to wait for —
+  // not a countdown: a guest who exhausts them has no renewal to wait for -
   // the account expires first. The exact wait still goes out as Retry-After.
   chatCapReached:
     `הגעתם למגבלת ${GUEST_LIMITS.chatPerWindow} ההודעות של ההדגמה. ` +
     `להמשך שימוש ללא הגבלה יש להתחבר עם חשבון.`,
   promptTooLong: "במצב אורח אורך הודעה מוגבל ל-250 תווים",
+  validationCapReached:
+    `הגעתם למגבלת ${GUEST_LIMITS.validationsPerWindow} בדיקות המסמכים של ההדגמה. ` +
+    `להמשך שימוש ללא הגבלה יש להתחבר עם חשבון.`,
   reExtractCapReached:
     `הגעתם למגבלת ${GUEST_LIMITS.reExtractsPerWindow} ניתוחי המסמכים של ההדגמה. ` +
     `להמשך שימוש ללא הגבלה יש להתחבר עם חשבון.`,
@@ -77,11 +90,12 @@ export const GUEST_MESSAGES = {
 
 export const CHAT_MESSAGES = {
   missingMessage: "חסרה הודעה",
+  messageTooLong: "ההודעה ארוכה מדי (מקסימום 4,000 תווים)",
   invalidClientId: "מזהה הלקוח אינו תקין",
   requestFailed: "בקשת הצ'אט נכשלה",
-  greetingGlobal: "שלום! אני קאיה, עוזרת יועץ המשכנתאות שלך. במה אוכל לעזור?",
+  greetingGlobal: "היי, אני קאיה. אפשר לשאול אותי על כל הלקוחות שלך.",
   greetingScoped: (clientName: string) =>
-    `שלום! אני קאיה. אני כעת מתמקדת בלקוח ${clientName}. במה אוכל לעזור?`,
+    `היי, אני קאיה. השאלות עכשיו יהיו על ${clientName}.`,
 };
 
 export const VALIDATION_MESSAGES = {

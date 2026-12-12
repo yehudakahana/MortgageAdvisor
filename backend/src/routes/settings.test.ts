@@ -13,6 +13,11 @@ let mongod: MongoMemoryServer;
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri("kay-settings-test"));
+  // The duplicate/cap guards in POST /knowledge rely on the unique index on
+  // `username` (a guarded upsert that fails with E11000). Mongoose builds
+  // indexes in the background after connect, so without waiting a fast test
+  // can run before the index exists and a duplicate slips through (flaky CI).
+  await UserSettingsModel.init();
 }, 60000);
 
 afterAll(async () => {

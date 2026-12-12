@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteClient, deleteDocument } from "../api";
 import { markDocDeleted } from "@/lib/deletedDocs";
+import { focusChatOnClient, getChatScope, onChatScopeChange } from "@/lib/chatEvents";
 import { CLIENTS_TEXT } from "@/lib/strings";
 import type { Client } from "../types/client";
 import { useClientForm } from "./useClientForm";
@@ -13,7 +14,9 @@ type PendingDelete =
 
 export function useClientPanel() {
   const { clients, setClients, isLoading, loadError, loadClients } = useClients();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Starts on the client the chat is about (matters for the mobile drawer,
+  // which mounts after the chat has already picked its scope).
+  const [selectedId, setSelectedId] = useState<string | null>(() => getChatScope() || null);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
   const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
@@ -22,10 +25,15 @@ export function useClientPanel() {
 
   const upload = useDocumentUpload(selectedId);
 
+  // Keep the panel in step with the chat: whenever the chat's scope changes
+  // (startup, command palette, chat header), open that client here too.
+  useEffect(() => onChatScopeChange((id) => setSelectedId(id || null)), []);
+
   const form = useClientForm((client) => {
     setClients((prev) => [...prev, client]);
-    setSelectedId(client.id);
     setSearchQuery("");
+    setSelectedId(client.id);
+    focusChatOnClient(client.id);
   });
 
   // Deletion is irreversible (removes the stored files too), so always confirm via the dialog.
@@ -59,7 +67,7 @@ export function useClientPanel() {
       setClients((prev) => prev.filter((c) => c.id !== id));
       setSelectedId((prev) => (prev === id ? null : prev));
     } catch (err) {
-      // 404 = already gone server-side (stale row) — dropping it locally IS
+      // 404 = already gone server-side (stale row) - dropping it locally IS
       // the deletion the user asked for.
       if ((err as { status?: number }).status === 404) {
         setClients((prev) => prev.filter((c) => c.id !== id));
@@ -83,7 +91,7 @@ export function useClientPanel() {
       upload.clearDocTimeout(docId);
     } catch (err) {
       // 404 = the doc no longer exists server-side (ghost row kept alive by a
-      // stale refetch, or an orphaned AI summary) — remove the row locally.
+      // stale refetch, or an orphaned AI summary) - remove the row locally.
       if ((err as { status?: number }).status === 404) {
         markDocDeleted(docId);
         setClients((prev) =>
@@ -107,9 +115,13 @@ export function useClientPanel() {
       ? CLIENTS_TEXT.confirmDeleteClient
       : CLIENTS_TEXT.confirmDeleteDocument;
 
+  // Opening a client also points the chat at it: one notion of "the client
+  // I'm working on" instead of two separate selections.
   function selectClient(id: string) {
-    setSelectedId((prev) => (prev === id ? null : id));
+    const opening = selectedId !== id;
+    setSelectedId(opening ? id : null);
     upload.resetUploadState();
+    if (opening) focusChatOnClient(id);
   }
 
   const q = searchQuery.trim().toLowerCase();
